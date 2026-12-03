@@ -678,12 +678,14 @@ function draftText(){
   const q=v=>String(v).replace(/"/g,"'").replace(/[\r\n]/g,' ');
   return Object.entries(draft.cvars||{}).map(([k,v])=>k+' "'+q(v)+'"').concat((draft.binds||[]).map(([k,v])=>'bind "'+q(k)+'" "'+q(v)+'"')).join('\n');
 }
+// Keys CS2 uses unless the player changed them (the keys file only stores changes).
+const CS2_DEFAULT_BINDS=Object.entries({i:'show_loadout_toggle',w:'+forward',s:'+back',a:'+left',d:'+right',shift:'+sprint',ctrl:'+duck',space:'+jump',e:'+use',mouse1:'+attack',mouse2:'+attack2',r:'+reload',mwheelup:'invprev',mwheeldown:'invnext',q:'lastinv',g:'drop',f:'+lookatweapon',v:'switchhands',b:'buymenu',f3:'autobuy',f4:'rebuy','1':'slot1','2':'slot2','3':'slot3','4':'slot4','5':'slot5','6':'slot6','7':'slot7','8':'slot8','9':'slot9','0':'slot10',x:'slot12',t:'+spray_menu',tab:'+showscores',m:'teammenu','`':'toggleconsole',z:'+radialradio',u:'messagemode2',y:'messagemode',c:'+radialradio2'});
 function parseText(name,text){
   let n=0,b=0;const isKeys=/keys/i.test(name);const binds=new Map(draft.binds||[]);let video={};
   const take=(k,v)=>{k=k.toLowerCase();if(KEEP.has(k)){draft.cvars[k]=v;n++}else if(k.startsWith('setting.')){video[k]=v}};
   if(/\.(vcfg|txt)$/i.test(name)){
     const re=/"([^"]+)"\s+"([^"]*)"/g;let m;
-    if(isKeys){binds.clear();while((m=re.exec(text))){if(m[2].trim()!==''&&!/^(config|bindings)$/i.test(m[1])){binds.set(m[1],m[2]);b++}}}
+    if(isKeys){if(!/slot0.vcfg$/i.test(name))return{n,b};binds.clear();for(const[k,v]of CS2_DEFAULT_BINDS)binds.set(k,v);while((m=re.exec(text))){const k=m[1].toLowerCase(),v=m[2].trim();if(/^(config|bindings)$/.test(k))continue;if(!v||v==='<unbound>'){binds.delete(k)}else{binds.set(k,v)}}b=binds.size}
     else while((m=re.exec(text)))take(m[1],m[2]);
   }else{
     for(let raw of text.split(/\r?\n/)){
