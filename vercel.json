@@ -3,14 +3,14 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "nefy-setup.vercel.app" }],
-      "destination": "https://cs2-cfg.vercel.app/",
+      "has": [{ "type": "host", "value": "(nefy-setup|cs2-cfg)\\.vercel\\.app" }],
+      "destination": "https://cfg.click/",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "nefy-setup.vercel.app" }],
-      "destination": "https://cs2-cfg.vercel.app/:path*",
+      "has": [{ "type": "host", "value": "(nefy-setup|cs2-cfg)\\.vercel\\.app" }],
+      "destination": "https://cfg.click/:path*",
       "permanent": true
     }
   ],
