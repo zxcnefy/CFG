@@ -591,12 +591,12 @@ function renderHome(page){
     el('section',{class:'players'},
       el('div',{class:'shead'},el('h2',{style:'margin:0'},t('pros')),el('a',{class:'navlink',href:'/pro',text:t('all')+' →'})),
       pros?proRow(pros.slice(0,30)):el('p',{class:'muted',text:'…'})),
-    el('section',{class:'players'},
-      el('div',{class:'shead'},el('h2',{style:'margin:0'},t('crosshairs')),el('a',{class:'navlink',href:'/crosshairs',text:t('all')+' →'})),
-      pros?scrollRow(pros.filter(p=>p.xh&&p.cs.crosshair).slice(0,30).map(p=>xhTile(p.nick,'PRO #'+p.rank,p.cs.crosshair,p.xh,'/pro/'+p.slug))):el('p',{class:'muted',text:'…'})),
     el('section',{id:'players',class:'players'},
       el('h2',null,t('players')+' ',players?el('span',{text:String(players.length)}):null),
       playersBox),
+    el('section',{class:'players'},
+      el('div',{class:'shead'},el('h2',{style:'margin:0'},t('crosshairs')),el('a',{class:'navlink',href:'/crosshairs',text:t('all')+' →'})),
+      pros?scrollRow(pros.filter(p=>p.xh&&p.cs.crosshair).slice(0,30).map(p=>xhTile(p.nick,'PRO #'+p.rank,p.cs.crosshair,p.xh,'/pro/'+p.slug))):el('p',{class:'muted',text:'…'})),
     el('footer',{text:'CFG'})));
   redraw=drawPlayers;drawPlayers();
 }
