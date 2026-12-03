@@ -1,5 +1,5 @@
 import {
-  originOf, sessionCookie, loadProfile, saveProfile, emptyProfile, steamPersona, isSteamId,
+  originOf, sessionCookie, loadProfile, saveProfile, emptyProfile, steamPersona, isSteamId, faceitLink,
 } from '../_lib/core.js';
 
 const STEAM = 'https://steamcommunity.com/openid/login';
@@ -35,10 +35,12 @@ export async function GET(request) {
 
   // First login: create the player's page.
   const existing = await loadProfile(steamid);
-  const persona = await steamPersona(steamid);
+  const [persona, faceit] = await Promise.all([steamPersona(steamid), existing ? '' : faceitLink(steamid)]);
   let firstTime = false;
   if (!existing) {
-    await saveProfile(emptyProfile(steamid, persona.nick, persona.avatar));
+    const page = emptyProfile(steamid, persona.nick, persona.avatar);
+    if (faceit) page.links.push(['FACEIT', faceit]);
+    await saveProfile(page);
     firstTime = true;
   } else if (persona.avatar && existing.avatar !== persona.avatar) {
     // keeps the Steam avatar fresh (and stores the built-in NeFy page on its first login)

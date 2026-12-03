@@ -191,6 +191,20 @@ export async function steamPersona(steamid) {
   } catch { return { nick: '', avatar: '' }; }
 }
 
+// FACEIT profile link for a Steam account, or '' when there is none (or FACEIT does not answer in time).
+export async function faceitLink(steamid) {
+  if (!isSteamId(steamid)) return '';
+  for (const game of ['cs2', 'csgo']) {
+    try {
+      const r = await fetch(`https://api.faceit.com/users/v1/users?game_id=${steamid}&game=${game}`, { signal: AbortSignal.timeout(3000) });
+      if (!r.ok) continue;
+      const nick = ((await r.json()).payload || [])[0]?.nickname || '';
+      if (/^[\w.-]{2,32}$/.test(nick)) return `https://www.faceit.com/en/players/${encodeURIComponent(nick)}`;
+    } catch {}
+  }
+  return '';
+}
+
 export function ownerSeed() {
   return {
     steamid: OWNER_ID, nick: 'NeFy', avatar: '',
