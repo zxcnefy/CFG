@@ -185,6 +185,16 @@ kbd{font:700 12px/1.2 var(--body);letter-spacing:.02em;background:#0b0d10;color:
 .themebtn{all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);background:var(--chip);border:1px solid var(--line)}
 .themebtn:hover{border-color:var(--muted)}
 .themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.prow{position:relative}
+.ptrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px;margin:-2px;overscroll-behavior-x:contain}
+.ptrack::-webkit-scrollbar{display:none}
+.ptrack>.pcard{flex:0 0 172px;scroll-snap-align:start}
+.parrow{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 24px/1 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .15s}
+.parrow.prev{left:-14px}.parrow.next{right:-14px}
+.parrow:hover{border-color:var(--muted)}
+.parrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.parrow:disabled{opacity:0;pointer-events:none}
+@media (max-width:720px){.parrow{display:none}.ptrack>.pcard{flex-basis:150px}}
 </style>
 </head>
 <body>
@@ -479,6 +489,15 @@ function xhSvg(x,box){
   return s;
 }
 function edpiOf(dpi,sens){const d=parseFloat(dpi),s=parseFloat(sens);return d&&s?Math.round(d*s):''}
+// One row of pro cards that scrolls sideways, with arrow buttons.
+function proRow(list){
+  const track=el('div',{class:'ptrack'},...list.map(proCard));
+  const mk=(dir,ch,label)=>{const b=el('button',{type:'button',class:'parrow '+dir,'aria-label':label,text:ch});b.addEventListener('click',()=>track.scrollBy({left:(dir==='prev'?-1:1)*track.clientWidth*.85,behavior:'smooth'}));return b};
+  const prev=mk('prev','‹','Previous'),next=mk('next','›','Next');
+  const upd=()=>{prev.disabled=track.scrollLeft<4;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-4};
+  track.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);requestAnimationFrame(upd);
+  return el('div',{class:'prow'},prev,track,next);
+}
 function proCard(p){
   const cv=p.cs.cvars||{},e=edpiOf(p.cs.dpi,cv.sensitivity);
   const meta=[cv.sensitivity?t('sens')+' '+cv.sensitivity:'',p.cs.dpi?p.cs.dpi+' DPI':'',e?'eDPI '+e:''].filter(Boolean).join(' · ');
@@ -568,7 +587,7 @@ function renderHome(page){
       el('div',{class:'games'},el('span',{class:'tag',text:'CS2'}))),
     el('section',{class:'players'},
       el('div',{class:'shead'},el('h2',{style:'margin:0'},t('pros')),el('a',{class:'navlink',href:'/pro',text:t('all')+' →'})),
-      pros?el('div',{class:'pcards'},...pros.slice(0,8).map(proCard)):el('p',{class:'muted',text:'…'})),
+      pros?proRow(pros.slice(0,30)):el('p',{class:'muted',text:'…'})),
     el('section',{id:'players',class:'players'},
       el('h2',null,t('players')+' ',players?el('span',{text:String(players.length)}):null),
       playersBox),
