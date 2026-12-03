@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { get, put, list, BlobPreconditionFailedError } from '@vercel/blob';
+import { crosshairPreview } from './crosshair.js';
+export { crosshairPreview };
 
 export const OWNER_ID = '76561198724315262';
 const COOKIE = 'cfg_session';
@@ -79,6 +81,7 @@ const INDEX = 'index.json';
 const entry = (p) => ({
   id: p.steamid, nick: p.nick, avatar: p.avatar || '', updated: p.updated,
   dpi: p.cs?.dpi || '', sens: p.cs?.cvars?.sensitivity || '',
+  crosshair: p.cs?.crosshair || '', xh: crosshairPreview(p.cs?.crosshair),
 });
 const byUpdated = (a, b) => String(b.updated).localeCompare(String(a.updated));
 
@@ -122,7 +125,9 @@ async function touchIndex(profile) {
 
 export async function listPlayers() {
   const idx = await readIndex();
-  return idx ? idx.list : rebuildIndex();
+  // entries written before crosshair previews existed get rebuilt once
+  if (!idx || idx.list.some((e) => !('crosshair' in e))) return rebuildIndex();
+  return idx.list;
 }
 
 // ---------- validation ----------

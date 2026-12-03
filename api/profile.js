@@ -1,4 +1,4 @@
-import { json, sessionUser, isSteamId, loadProfile, saveProfile, sanitize, originOf } from './_lib/core.js';
+import { json, sessionUser, isSteamId, loadProfile, saveProfile, sanitize, originOf, crosshairPreview } from './_lib/core.js';
 
 const MAX_BODY = 100_000;
 
@@ -7,7 +7,7 @@ export async function GET(request) {
   const id = new URL(request.url).searchParams.get('id');
   if (!isSteamId(id)) return json({ error: 'bad_id' }, 400);
   const profile = await loadProfile(id);
-  return profile ? json(profile) : json({ error: 'not_found' }, 404);
+  return profile ? json({ ...profile, xh: crosshairPreview(profile.cs?.crosshair) }) : json({ error: 'not_found' }, 404);
 }
 
 // Only the signed-in player can change their own page.
@@ -25,5 +25,5 @@ export async function PUT(request) {
 
   const prev = await loadProfile(steamid);
   const saved = await saveProfile(sanitize(body, steamid, prev));
-  return json(saved);
+  return json({ ...saved, xh: crosshairPreview(saved.cs?.crosshair) });
 }
