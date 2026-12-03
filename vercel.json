@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "nefy-setup.vercel.app" }],
+      "destination": "https://cs2-cfg.vercel.app/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/u/:id", "destination": "/index.html" },
     { "source": "/pro", "destination": "/index.html" },
