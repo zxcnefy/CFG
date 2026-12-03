@@ -22,7 +22,7 @@
   ],
   "headers": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/:page(|index.html|pro|crosshairs|pro/[^/]+|u/[^/]+)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     },
     {
