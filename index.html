@@ -172,6 +172,15 @@ kbd{font:700 12px/1.2 var(--body);letter-spacing:.02em;background:#0b0d10;color:
 .cinfo small{color:var(--muted);font-size:12.5px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #conbg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(0,0,0,.35),#000 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(0,0,0,.35),#000 75%)}
 #app{position:relative;z-index:1}
+.bgrid{columns:2 300px;column-gap:32px;margin-top:10px}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;padding:3px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.blabel{font-size:13px;color:var(--muted);line-height:1.3}
+.brow.none .blabel{opacity:.55}
+.brow .kbds{gap:4px;justify-content:flex-end;flex:none;max-width:60%}
+.brow kbd{font-size:11px;padding:3px 7px}
+.bgap{height:12px;break-inside:avoid}
+.bother{columns:1}
+.bother .bcmd{font-size:12px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -335,20 +344,28 @@ const ACTIONS=[
 ['+left','Move left','Идти влево','Йти ліворуч'],['+right','Move right','Идти вправо','Йти праворуч'],
 ['+sprint','Walk','Медленная ходьба','Повільна ходьба'],['+duck','Crouch','Присесть','Присісти'],['+jump','Jump','Прыжок','Стрибок'],'-',
 ['+use','Use','Использовать','Використати'],['+attack','Fire','Огонь','Вогонь'],['+attack2','Secondary fire','Альтернативный огонь','Альтернативний вогонь'],
-['+reload','Reload','Перезарядка','Перезарядка'],['invprev','Previous weapon','Предыдущее оружие','Попередня зброя'],
-['invnext','Next weapon','Следующее оружие','Наступна зброя'],['lastinv','Last weapon','Последнее оружие','Остання зброя'],
-['drop','Drop weapon','Бросить оружие','Викинути зброю'],['+lookatweapon','Inspect weapon','Осмотреть оружие','Оглянути зброю'],
-['switchhands','Switch hands','Сменить руку','Змінити руку'],['buymenu','Buy menu','Меню покупки','Меню купівлі'],
-['autobuy','Autobuy','Автозакупка','Автозакупівля'],['rebuy','Rebuy','Купить снова','Купити знову'],
+['+reload','Reload','Перезарядка','Перезарядка'],[['+radialweapons','+weapon_wheel','+radial_weapons'],'Weapon wheel','Круговое меню оружия','Кругове меню зброї'],
+['invprev','Previous weapon','Предыдущее оружие','Попередня зброя'],['invnext','Next weapon','Следующее оружие','Наступна зброя'],
+['lastinv','Last weapon','Последнее оружие','Остання зброя'],['drop','Drop weapon','Бросить оружие','Викинути зброю'],
+['+lookatweapon','Inspect weapon','Осмотреть оружие','Оглянути зброю'],['switchhands','Switch hands','Сменить руку в виде от первого лица','Змінити руку'],
+['buymenu','Buy menu','Меню покупки','Меню купівлі'],['autobuy','Autobuy','Автозакупка','Автозакупівля'],['rebuy','Rebuy','Купить снова','Купити знову'],
 ['slot1','Primary weapon','Основное оружие','Основна зброя'],['slot2','Secondary weapon','Дополнительное оружие','Додаткова зброя'],
 ['slot3','Melee weapon','Оружие ближнего боя','Зброя ближнього бою'],['slot4','Cycle grenades','Смена гранат','Зміна гранат'],
 ['slot5','Explosives and traps','Взрывчатка и ловушки','Вибухівка й пастки'],['slot6','HE grenade','Осколочная граната','Осколкова граната'],
 ['slot7','Flashbang','Светошумовая граната','Світлошумова граната'],['slot8','Smoke grenade','Дымовая граната','Димова граната'],
-['slot9','Decoy grenade','Ложная граната','Несправжня граната'],['slot10','Molotov / incendiary','Коктейль Молотова / зажигательная','Коктейль Молотова / запальна'],'-',
-['+voicerecord','Voice chat','Голосовой чат','Голосовий чат'],['messagemode','Chat (all)','Общий чат','Загальний чат'],
-['messagemode2','Chat (team)','Командный чат','Командний чат'],['player_ping','Ping','Метка','Позначка'],
-['+radialradio','Radio menu','Меню радиокоманд','Меню радіокоманд'],['+spray_menu','Graffiti menu','Меню граффити','Меню графіті'],'-',
-['+showscores','Scoreboard','Таблица счёта','Таблиця рахунку'],['toggleconsole','Console','Консоль','Консоль'],['teammenu','Team menu','Выбор команды','Вибір команди']
+['slot9','Decoy grenade','Ложная граната','Несправжня граната'],['slot10','Molotov / incendiary','Коктейль Молотова / Зажигательная граната','Коктейль Молотова / запальна'],
+['slot11','Zeus x27','Zeus x27','Zeus x27'],['slot12','Medi-Shot','Медшприц','Медшприц'],['slot13','Equipment','Снаряжение','Спорядження'],
+['+spray_menu','Graffiti menu','Меню граффити','Меню графіті'],'-',
+['+showscores','Scoreboard','Таблица результатов','Таблиця результатів'],['+cl_show_team_equipment','Show team equipment','Показывать снаряжение команды','Показувати спорядження команди'],
+['toggleradarscale','Toggle radar zoom','Переключить масштаб радара','Перемкнути масштаб радара'],['callvote','Call vote','Начать голосование','Почати голосування'],
+['teammenu','Choose team','Выбрать команду','Вибрати команду'],['toggleconsole','Toggle console','Открыть/закрыть консоль','Відкрити/закрити консоль'],'-',
+['player_ping','Ping','Поставить метку','Поставити позначку'],['+radialradio','Radio message','Радиосообщение','Радіоповідомлення'],
+['radio1','Radio: commands','Радио: приказы','Радіо: накази'],['radio2','Radio: standard','Радио: стандартные сообщения','Радіо: стандартні повідомлення'],
+['radio3','Radio: report','Радио: информационные сообщения','Радіо: інформаційні повідомлення'],
+['messagemode2','Team chat','Сообщение команде','Повідомлення команді'],['messagemode','All chat','Сообщение всем','Повідомлення всім'],
+['+voicerecord','Use mic','Активация микрофона','Активація мікрофона'],[['cl_mute_chat_temporarily','disable_chat_temporarily'],'Temporarily mute chat','Временно отключить чат','Тимчасово вимкнути чат'],'-',
+[['+radialradio2','+chatwheel1'],'Chat wheel 1','Колесо чата 1','Колесо чату 1'],[['+radialradio3','+chatwheel2'],'Chat wheel 2','Колесо чата 2','Колесо чату 2'],
+[['+radialradio4','+chatwheel3'],'Chat wheel 3','Колесо чата 3','Колесо чату 3']
 ];
 const CMD_ALIAS={'+moveleft':'+left','+moveright':'+right','+speed':'+sprint'};
 const OTHER_BINDS={en:'Other binds',ru:'Другие бинды',uk:'Інші бінди',no:'Andre binds',de:'Weitere Binds',fr:'Autres binds',es:'Otros binds',pt:'Outros binds',pl:'Inne bindy',tr:'Diğer bindler',zh:'其他按键绑定',ja:'その他のバインド',ko:'기타 바인드'};
@@ -362,20 +379,21 @@ function bindsView(binds){
     if(!by.has(c))by.set(c,{cmd:raw,keys:[]});
     if(!by.get(c).keys.includes(k))by.get(c).keys.push(k);
   }
-  const known=new Set(ACTIONS.filter(a=>a!=='-').map(a=>a[0]));
+  const cmdsOf=a=>Array.isArray(a[0])?a[0]:[a[0]];
+  const known=new Set(ACTIONS.filter(a=>a!=='-').flatMap(cmdsOf));
   const anyStd=[...by.keys()].some(c=>known.has(c));
   const rows=[];
   if(anyStd)for(const a of ACTIONS){
-    if(a==='-'){rows.push(el('tr',{class:'gap'},el('td',{colspan:'2'})));continue}
-    const hit=by.get(a[0]);
-    rows.push(el('tr',null,el('td',{text:actLabel(a)}),el('td',null,hit?keyChips(hit.keys):null)));
+    if(a==='-'){rows.push(el('div',{class:'bgap'}));continue}
+    const keys=[];for(const c of cmdsOf(a))for(const k of (by.get(c)||{keys:[]}).keys)if(!keys.includes(k))keys.push(k);
+    rows.push(el('div',{class:'brow'+(keys.length?'':' none')},el('span',{class:'blabel',text:actLabel(a)}),keys.length?keyChips(keys):null));
   }
   const other=[...by.entries()].filter(([c])=>!known.has(c));
   return el('div',{class:'bindsbox'},
     el('h3',{text:t('binds')}),
-    rows.length?el('div',{class:'binds'},el('table',{class:'btable'},el('tbody',null,...rows))):null,
+    rows.length?el('div',{class:'bgrid'},...rows):null,
     other.length&&rows.length?el('h3',{class:'bh',text:OTHER_BINDS[lang]||OTHER_BINDS.en}):null,
-    other.length?el('div',{class:'binds'},el('table',{class:'btable'},el('tbody',null,...other.map(([,o])=>el('tr',null,el('td',null,el('code',{class:'bcmd',text:o.cmd})),el('td',null,keyChips(o.keys))))))):null);
+    other.length?el('div',{class:'bgrid bother'},...other.map(([,o])=>el('div',{class:'brow'},el('code',{class:'bcmd',text:o.cmd}),keyChips(o.keys)))):null);
 }
 function stat(label,val){const v=(val==null||val==='')?'—':String(val);return el('div',{class:'stat'+(v==='—'?' empty':'')},el('small',{text:label}),el('b',{text:v}))}
 function specs(title,tag,rows){const d=el('dl');for(const[a,b]of rows){d.append(el('dt',{text:t(a)}),el('dd',{class:b?'':'none',text:b||'—'}))}return el('section',null,el('h2',null,title,' ',el('span',{text:tag})),d)}
