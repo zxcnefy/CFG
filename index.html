@@ -189,12 +189,13 @@ kbd{font:700 12px/1.2 var(--body);letter-spacing:.02em;background:#0b0d10;color:
 .ptrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px;margin:-2px;overscroll-behavior-x:contain}
 .ptrack::-webkit-scrollbar{display:none}
 .ptrack>.pcard{flex:0 0 172px;scroll-snap-align:start}
+.ptrack>.xcard{flex:0 0 160px;scroll-snap-align:start}
 .parrow{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 24px/1 var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .15s}
 .parrow.prev{left:-14px}.parrow.next{right:-14px}
 .parrow:hover{border-color:var(--muted)}
 .parrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .parrow:disabled{opacity:0;pointer-events:none}
-@media (max-width:720px){.parrow{display:none}.ptrack>.pcard{flex-basis:150px}}
+@media (max-width:720px){.parrow{display:none}.ptrack>.pcard{flex-basis:150px}.ptrack>.xcard{flex-basis:144px}}
 .pava.ph{font:600 38px/1 var(--display);color:var(--ink)}
 </style>
 </head>
@@ -491,8 +492,9 @@ function xhSvg(x,box){
 }
 function edpiOf(dpi,sens){const d=parseFloat(dpi),s=parseFloat(sens);return d&&s?Math.round(d*s):''}
 // One row of pro cards that scrolls sideways, with arrow buttons.
-function proRow(list){
-  const track=el('div',{class:'ptrack'},...list.map(proCard));
+function proRow(list){return scrollRow(list.map(proCard))}
+function scrollRow(cards){
+  const track=el('div',{class:'ptrack'},...cards);
   const mk=(dir,ch,label)=>{const b=el('button',{type:'button',class:'parrow '+dir,'aria-label':label,text:ch});b.addEventListener('click',()=>track.scrollBy({left:(dir==='prev'?-1:1)*track.clientWidth*.85,behavior:'smooth'}));return b};
   const prev=mk('prev','‹','Previous'),next=mk('next','›','Next');
   const upd=()=>{prev.disabled=track.scrollLeft<4;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-4};
@@ -589,6 +591,9 @@ function renderHome(page){
     el('section',{class:'players'},
       el('div',{class:'shead'},el('h2',{style:'margin:0'},t('pros')),el('a',{class:'navlink',href:'/pro',text:t('all')+' →'})),
       pros?proRow(pros.slice(0,30)):el('p',{class:'muted',text:'…'})),
+    el('section',{class:'players'},
+      el('div',{class:'shead'},el('h2',{style:'margin:0'},t('crosshairs')),el('a',{class:'navlink',href:'/crosshairs',text:t('all')+' →'})),
+      pros?scrollRow(pros.filter(p=>p.xh&&p.cs.crosshair).slice(0,30).map(p=>xhTile(p.nick,'PRO #'+p.rank,p.cs.crosshair,p.xh,'/pro/'+p.slug))):el('p',{class:'muted',text:'…'})),
     el('section',{id:'players',class:'players'},
       el('h2',null,t('players')+' ',players?el('span',{text:String(players.length)}):null),
       playersBox),
@@ -611,25 +616,25 @@ function renderPros(page){
   redraw=draw;draw();
 }
 
+function xhTile(nick,sub,code,x,href){
+  const b=el('button',{type:'button',class:'xcard',title:code},
+    el('a',{class:'xnick',href,text:nick,onclick:e=>e.stopPropagation()}),el('small',{class:'xsub',text:sub}),
+    el('span',{class:'xprev'},xhSvg(x,120)),el('small',{class:'xcopy',text:t('copy')}));
+  b.addEventListener('click',async()=>{
+    const lab=b.querySelector('.xcopy');
+    if(await copyText(code)){lab.textContent=t('copied');b.classList.add('done')}else lab.textContent=t('failed');
+    setTimeout(()=>{lab.textContent=t('copy');b.classList.remove('done')},1500);
+  });
+  return b;
+}
 function renderCrosshairs(page){
   document.title=t('crosshairs')+' · CFG';
   const box=el('div');
-  const tile=(nick,sub,code,x,href)=>{
-    const b=el('button',{type:'button',class:'xcard',title:code},
-      el('a',{class:'xnick',href,text:nick,onclick:e=>e.stopPropagation()}),el('small',{class:'xsub',text:sub}),
-      el('span',{class:'xprev'},xhSvg(x,120)),el('small',{class:'xcopy',text:t('copy')}));
-    b.addEventListener('click',async()=>{
-      const lab=b.querySelector('.xcopy');
-      if(await copyText(code)){lab.textContent=t('copied');b.classList.add('done')}else lab.textContent=t('failed');
-      setTimeout(()=>{lab.textContent=t('copy');b.classList.remove('done')},1500);
-    });
-    return b;
-  };
   const draw=()=>{
     if(!pros){box.replaceChildren(el('p',{class:'muted',text:'…'}));return}
     const q=query.trim().toLowerCase(),hit=n=>!q||(n||'').toLowerCase().includes(q);
-    const pl=pros.filter(p=>p.xh&&hit(p.nick)).map(p=>tile(p.nick,'PRO #'+p.rank,p.cs.crosshair,p.xh,'/pro/'+p.slug));
-    const us=(players||[]).filter(p=>p.xh&&p.crosshair&&hit(p.nick)).map(p=>tile(p.nick,t('players'),p.crosshair,p.xh,'/u/'+p.id));
+    const pl=pros.filter(p=>p.xh&&hit(p.nick)).map(p=>xhTile(p.nick,'PRO #'+p.rank,p.cs.crosshair,p.xh,'/pro/'+p.slug));
+    const us=(players||[]).filter(p=>p.xh&&p.crosshair&&hit(p.nick)).map(p=>xhTile(p.nick,t('players'),p.crosshair,p.xh,'/u/'+p.id));
     box.replaceChildren(
       pl.length?el('section',{class:'players'},el('h2',null,t('pros')+' ',el('span',{text:String(pl.length)})),el('div',{class:'xcards'},...pl)):null,
       us.length?el('section',{class:'players'},el('h2',null,t('players')+' ',el('span',{text:String(us.length)})),el('div',{class:'xcards'},...us)):null,

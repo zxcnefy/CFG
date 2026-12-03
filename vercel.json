@@ -3,34 +3,115 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "(nefy-setup|cs2-cfg)\\.vercel\\.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(nefy-setup|cs2-cfg)\\.vercel\\.app"
+        }
+      ],
       "destination": "https://cfg.click/",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "(nefy-setup|cs2-cfg)\\.vercel\\.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "(nefy-setup|cs2-cfg)\\.vercel\\.app"
+        }
+      ],
       "destination": "https://cfg.click/:path*",
       "permanent": true
     }
   ],
   "rewrites": [
-    { "source": "/u/:id", "destination": "/index.html" },
-    { "source": "/pro", "destination": "/index.html" },
-    { "source": "/pro/:slug", "destination": "/index.html" },
-    { "source": "/crosshairs", "destination": "/index.html" }
+    {
+      "source": "/u/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pro",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pro/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/crosshairs",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
-      "source": "/:page(|index.html|pro|crosshairs|pro/[^/]+|u/[^/]+)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/pro",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/crosshairs",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/pro/:slug",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/u/:id",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
       ]
     }
   ]
