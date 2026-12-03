@@ -164,7 +164,7 @@ export function sanitize(input, steamid, prev) {
       res: str(cs.res, 40), rapid: str(cs.rapid, 40), crosshair: str(cs.crosshair, 80),
       launch: str(cs.launch, 400), desc: text(cs.desc, 1500),
       cvars,
-      binds: pairs(cs.binds, 150, 32, 200),
+      binds: pairs(cs.binds, 150, 32, 1000),
     },
   };
 }

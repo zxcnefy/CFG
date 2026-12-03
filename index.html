@@ -612,16 +612,16 @@ function rowsEditor(title,rows,prefix){
 }
 function editor(){
   const file=el('input',{type:'file',id:'f_files',multiple:'',accept:'.cfg,.vcfg,.txt'});
-  const paste=el('textarea',{id:'f_paste',placeholder:'viewmodel_fov 68;bind "f" "noclip"'});
+  const paste=el('textarea',{id:'f_paste',rows:'10',placeholder:'viewmodel_fov 68;bind "f" "noclip"'});paste.value=draftText();
   const msg=el('p',{class:'ok',text:status});
   file.addEventListener('change',async()=>{
     let n=0,b=0;
     for(const f of file.files){const r=parseText(f.name,await f.text());n+=r.n;b+=r.b}
-    msg.textContent=t('filesread')+': '+file.files.length+'. '+t('settings')+': '+n+', '+t('bindsw')+': '+b+'. '+t('presssave');
+    paste.value=draftText();msg.textContent=t('filesread')+': '+file.files.length+'. '+t('settings')+': '+n+', '+t('bindsw')+': '+b+'. '+t('presssave');
   });
   const save=el('button',{type:'button',text:t('save')});
   save.addEventListener('click',async()=>{
-    if(paste.value.trim())parseText('paste.cfg',paste.value);
+    draft.cvars={};draft.binds=[];if(paste.value.trim())parseText('paste.cfg',paste.value);
     save.disabled=true;msg.textContent=t('saving');
     const links=LINK_NAMES.filter(n=>(pdraft.links[n]||'').trim()).map(n=>[n,pdraft.links[n].trim()])
       .concat((S.links||[]).filter(([n])=>!LINK_NAMES.includes(n)));
@@ -655,6 +655,11 @@ function editor(){
     el('div',{class:'actions'},save,msg));
 }
 
+// Saved commands and binds as editable text, one per line.
+function draftText(){
+  const q=v=>String(v).replace(/"/g,"'").replace(/[\r\n]/g,' ');
+  return Object.entries(draft.cvars||{}).map(([k,v])=>k+' "'+q(v)+'"').concat((draft.binds||[]).map(([k,v])=>'bind "'+q(k)+'" "'+q(v)+'"')).join('\n');
+}
 function parseText(name,text){
   let n=0,b=0;const isKeys=/keys/i.test(name);const binds=new Map(draft.binds||[]);let video={};
   const take=(k,v)=>{k=k.toLowerCase();if(KEEP.has(k)){draft.cvars[k]=v;n++}else if(k.startsWith('setting.')){video[k]=v}};
