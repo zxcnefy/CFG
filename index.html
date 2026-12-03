@@ -753,7 +753,7 @@ render();
         const y=y0+i*LH,cur=i===vis.length-1;
         ctx.globalAlpha=cur?.5:.16+.18*(i/vis.length);ctx.fillStyle=color;
         ctx.fillText(l.p+l.t.slice(0,Math.floor(l.n)),c.x,y);
-        if(cur&&!reduce.matches&&Math.floor(performance.now()/500)%2===0){const w=ctx.measureText(l.p+l.t.slice(0,Math.floor(l.n))).width;ctx.fillRect(c.x+w+2,y+2,7,FONT)}
+        if(cur&&Math.floor(performance.now()/500)%2===0){const w=ctx.measureText(l.p+l.t.slice(0,Math.floor(l.n))).width;ctx.fillRect(c.x+w+2,y+2,7,FONT)}
       });
     }
     ctx.globalAlpha=1;
@@ -768,7 +768,7 @@ render();
     }
     draw();
   }
-  function start(){cancelAnimationFrame(raf);size();if(reduce.matches||document.hidden){draw();return}last=performance.now();raf=requestAnimationFrame(tick)}
+  function start(){cancelAnimationFrame(raf);size();if(reduce.matches)for(const c of cols)c.speed*=.6;if(document.hidden){draw();return}last=performance.now();raf=requestAnimationFrame(tick)}
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(start,150)});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else start()});
   reduce.addEventListener&&reduce.addEventListener('change',start);
