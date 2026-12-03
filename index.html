@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CFG</title>
+<meta name="description" content="CS2 config, crosshair and PC setup pages. Sign in with Steam to make your own.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: quiet modern spec sheet. Big lowercase nick, soft cards, mono values, pill controls; one orange accent */
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#0f1419; --muted:#6b7480; --line:#e6e9ed; --accent:#ef6a1f; --chip:#f1f3f6;
+  --shadow:0 1px 2px rgba(15,20,25,.04),0 10px 30px -18px rgba(15,20,25,.18);
+  --display:"Geist","Inter",system-ui,sans-serif; --body:"Geist","Inter",system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace;
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d10;--panel:#12161b;--ink:#eef1f4;--muted:#8b949f;--line:#1e242b;--accent:#ff8a42;--chip:#181d23;--shadow:0 0 0 rgba(0,0,0,0);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d10;--panel:#12161b;--ink:#eef1f4;--muted:#8b949f;--line:#1e242b;--accent:#ff8a42;--chip:#181d23;--shadow:0 0 0 rgba(0,0,0,0);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:48px 64px}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;padding-bottom:12px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(52px,11vw,104px);line-height:.9;margin:10px 0 0;letter-spacing:-.045em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-family:var(--mono);font-size:12px;padding:7px 12px;border:1px solid var(--line);background:var(--panel);border-radius:999px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;min-width:0;box-shadow:var(--shadow)}
+h2{font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.015em;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 span{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:var(--chip)}
+h3{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:minmax(96px,auto) 1fr}
+dt,dd{margin:0;padding:11px 0;border-top:1px solid var(--line)}
+dt{color:var(--muted);font-size:13px;padding-right:16px}
+dd{font-weight:500;font-size:14.5px;min-width:0;overflow-wrap:anywhere}
+dl > :nth-child(1),dl > :nth-child(2){border-top:0}
+.cs{display:flex;flex-direction:column;gap:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--chip);border-radius:12px;padding:14px 16px;min-width:0}
+.stat b{display:block;margin-top:4px;font-family:var(--mono);font-size:21px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat small{color:var(--muted);font-size:12px}
+.stat.empty b{color:var(--muted);opacity:.6}
+.cmds{display:grid;gap:16px}
+.cmd .row{display:flex;gap:8px;align-items:stretch}
+.cmd code{flex:1;min-width:0;font-family:var(--mono);font-size:13px;background:var(--chip);border-radius:10px;padding:11px 13px;overflow-wrap:anywhere}
+button{font:500 13px var(--body);color:var(--panel);background:var(--ink);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;white-space:nowrap;transition:opacity .15s,background .15s}
+button:hover{opacity:.88}
+button.ghost{background:var(--chip);color:var(--ink);border-radius:10px}
+button.ghost:hover{opacity:1;background:var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.binds{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td:first-child{padding-right:16px;white-space:nowrap;width:1%}
+td:first-child{font-family:var(--mono);font-size:12px;color:var(--accent)}
+td:last-child{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.desc{margin:0;max-width:65ch;white-space:pre-wrap}
+.muted{color:var(--muted);font-size:13px;margin:0}
+.editor{border:1px dashed var(--accent);box-shadow:none}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 16px}
+label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);min-width:0}
+input,textarea,select{font:14px var(--body);color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:10px;padding:9px 11px;min-width:0;width:100%}
+textarea{font-family:var(--mono);font-size:13px;min-height:88px;resize:vertical}
+.full{grid-column:1/-1}
+.drop{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:12px;background:var(--chip)}
+.drop input{background:var(--panel)}
+.path{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ok{color:var(--accent);font-size:13px}
+select.langsel{width:auto;font-family:var(--mono);font-size:12px;padding:7px 12px;background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+a.pill{display:inline-flex;align-items:center;gap:8px;font:500 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;text-decoration:none;transition:background .15s,border-color .15s}
+a.pill:hover{border-color:var(--muted)}
+a.pill.primary{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+a.pill.primary:hover{opacity:.88}
+a.pill .arr{font-family:var(--mono);font-size:12px;opacity:.6}
+a.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{color:var(--muted);font-size:12px;font-family:var(--mono);text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{margin:0}img{max-width:100%}
+.who{display:flex;align-items:center;gap:16px;margin-top:10px}
+.who h1{margin:0}
+.ava{width:clamp(40px,7vw,64px);height:clamp(40px,7vw,64px);border-radius:50%;flex:none;background:var(--chip)}
+.tags a.pill{font-size:12.5px;padding:7px 13px}
+dd.none{color:var(--muted);font-weight:400}
+.cta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.cta p{margin:0;max-width:60ch;font-size:14px}
+.form h3{margin:8px 0 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+const OWNER='76561198724315262';
+const GROUPS={
+  viewmodel:['viewmodel_fov','viewmodel_offset_x','viewmodel_offset_y','viewmodel_offset_z','viewmodel_presetpos'],
+  hud:['cl_hud_color','safezonex','safezoney','hud_scaling'],
+  radar:['cl_hud_radar_scale','cl_radar_scale','cl_radar_always_centered','cl_radar_rotate','cl_radar_icon_scale_min'],
+  mouse:['sensitivity','zoom_sensitivity_ratio','zoom_sensitivity_ratio_mouse']
+};
+const KEEP=new Set([].concat(...Object.values(GROUPS)));
+const DEFAULT_CMDS=new Set(['+attack','+attack2','+forward','+back','+left','+right','+moveleft','+moveright','+jump','+duck','+sprint','+speed','+reload','+use','+lookatweapon','+showscores','+spray_menu','+radialradio','+radialradio2','+radialradio3','+voicerecord','drop','buymenu','autobuy','rebuy','teammenu','toggleconsole','cancelselect','messagemode','messagemode2','lastinv','invprev','invnext','slot1','slot2','slot3','slot4','slot5','slot6','slot7','slot8','slot9','slot10','slot11','slot12','show_loadout_toggle','player_ping','+camera','+mouse_menu','+mouse_menu_playerping','screenshot','quickinv','+inspect','+commandmenu']);
+const KEYS=['copy','copied','failed','close','upload','download','done','dlfail','cs2','crosshair','radar','launch','binds','desc','updated','pc','gear','sens','zoom','polling','res','scaling','rapid','onlyyou','openfolder','cfgfiles','xcode','paste','save','saving','conflict','savefail','filesread','settings','bindsw','presssave','Stretched','Black bars','Native','CPU','GPU','Motherboard','RAM','Cooling','PSU','Case','Headset','Mouse','Keyboard','Mousepad','Monitor','2nd monitor','language'];
+const LANGS={
+en:['English',`Copy|Copied|Failed|Close|Upload cfg|Download cfg|Done|Download failed|CS2 settings|Crosshair|Radar|Launch options|Binds|Description|Updated|PC|Gear|Sens|Zoom sens|Polling rate|Resolution|Scaling|Rapid trigger|ONLY YOU|Open this folder and select all files in it (.cfg, .vcfg, .txt):|Config files|Crosshair code|Or paste commands and binds as text|Save|Saving…|The page was updated, try again|Could not save, try again|Files read|Settings|binds|Press Save.|Stretched|Black bars|Native|CPU|GPU|Motherboard|RAM|Cooling|PSU|Case|Headset|Mouse|Keyboard|Mousepad|Monitor|2nd monitor|Language`],
+ru:['Русский',`Копировать|Скопировано|Не вышло|Закрыть|Загрузить кфг|Скачать кфг|Готово|Не скачалось|Настройки CS2|Прицел|Радар|Параметры запуска|Бинды|Описание|Обновлено|ПК|Периферия|Сенса|Zoom сенса|Частота опроса|Разрешение|Масштабирование|Rapid trigger|ТОЛЬКО ДЛЯ ТЕБЯ|Открой эту папку и выбери все файлы из неё (.cfg, .vcfg, .txt):|Файлы конфига|Код прицела|Или вставь команды и бинды текстом|Сохранить|Сохраняю…|Страница обновилась, повтори ещё раз|Не получилось сохранить, попробуй ещё раз|Прочитано файлов|Настроек|биндов|Нажми «Сохранить».|Растянутое|Чёрные полосы|Родное|Процессор|Видеокарта|Мат. плата|Память|Охлаждение|Блок питания|Корпус|Гарнитура|Мышь|Клавиатура|Коврик|Монитор|Второй монитор|Язык`],
+uk:['Українська',`Копіювати|Скопійовано|Не вдалося|Закрити|Завантажити кфг|Скачати кфг|Готово|Не вдалося скачати|Налаштування CS2|Приціл|Радар|Параметри запуску|Бінди|Опис|Оновлено|ПК|Периферія|Сенса|Zoom сенса|Частота опитування|Роздільність|Масштабування|Rapid trigger|ЛИШЕ ДЛЯ ТЕБЕ|Відкрий цю папку й вибери всі файли з неї (.cfg, .vcfg, .txt):|Файли конфігу|Код прицілу|Або встав команди й бінди текстом|Зберегти|Зберігаю…|Сторінка оновилася, спробуй ще раз|Не вдалося зберегти, спробуй ще раз|Прочитано файлів|Налаштувань|біндів|Натисни «Зберегти».|Розтягнуте|Чорні смуги|Рідне|Процесор|Відеокарта|Мат. плата|Пам'ять|Охолодження|Блок живлення|Корпус|Гарнітура|Миша|Клавіатура|Килимок|Монітор|Другий монітор|Мова`],
+no:['Norsk',`Kopier|Kopiert|Feilet|Lukk|Last opp cfg|Last ned cfg|Ferdig|Nedlasting feilet|CS2-innstillinger|Sikte|Radar|Oppstartsvalg|Binds|Beskrivelse|Oppdatert|PC|Utstyr|Sens|Zoom-sens|Pollingrate|Oppløsning|Skalering|Rapid trigger|BARE DEG|Åpne denne mappen og velg alle filene i den (.cfg, .vcfg, .txt):|Konfigfiler|Siktekode|Eller lim inn kommandoer og binds som tekst|Lagre|Lagrer…|Siden ble oppdatert, prøv igjen|Kunne ikke lagre, prøv igjen|Filer lest|Innstillinger|binds|Trykk Lagre.|Strukket|Svarte kanter|Native|Prosessor|Skjermkort|Hovedkort|RAM|Kjøling|Strømforsyning|Kabinett|Headset|Mus|Tastatur|Musematte|Skjerm|Skjerm 2|Språk`],
+de:['Deutsch',`Kopieren|Kopiert|Fehlgeschlagen|Schließen|Cfg hochladen|Cfg herunterladen|Fertig|Download fehlgeschlagen|CS2-Einstellungen|Fadenkreuz|Radar|Startoptionen|Binds|Beschreibung|Aktualisiert|PC|Peripherie|Sens|Zoom-Sens|Abfragerate|Auflösung|Skalierung|Rapid Trigger|NUR DU|Öffne diesen Ordner und wähle alle Dateien darin aus (.cfg, .vcfg, .txt):|Konfigdateien|Fadenkreuz-Code|Oder Befehle und Binds als Text einfügen|Speichern|Speichere…|Die Seite wurde aktualisiert, versuch es noch mal|Speichern fehlgeschlagen, versuch es noch mal|Dateien gelesen|Einstellungen|Binds|Drück Speichern.|Gestreckt|Schwarze Balken|Nativ|Prozessor|Grafikkarte|Mainboard|Arbeitsspeicher|Kühlung|Netzteil|Gehäuse|Headset|Maus|Tastatur|Mauspad|Monitor|Zweiter Monitor|Sprache`],
+fr:['Français',`Copier|Copié|Échec|Fermer|Importer le cfg|Télécharger le cfg|Terminé|Échec du téléchargement|Paramètres CS2|Viseur|Radar|Options de lancement|Binds|Description|Mis à jour|PC|Périphériques|Sensi|Sensi zoom|Taux d'interrogation|Résolution|Mise à l'échelle|Rapid trigger|SEULEMENT TOI|Ouvre ce dossier et sélectionne tous ses fichiers (.cfg, .vcfg, .txt) :|Fichiers de config|Code du viseur|Ou colle des commandes et des binds en texte|Enregistrer|Enregistrement…|La page a été mise à jour, réessaie|Impossible d'enregistrer, réessaie|Fichiers lus|Paramètres|binds|Appuie sur Enregistrer.|Étiré|Bandes noires|Natif|Processeur|Carte graphique|Carte mère|RAM|Refroidissement|Alimentation|Boîtier|Casque|Souris|Clavier|Tapis de souris|Écran|2e écran|Langue`],
+es:['Español',`Copiar|Copiado|Error|Cerrar|Subir cfg|Descargar cfg|Listo|Error al descargar|Ajustes de CS2|Mira|Radar|Opciones de lanzamiento|Binds|Descripción|Actualizado|PC|Periféricos|Sensi|Sensi de zoom|Tasa de sondeo|Resolución|Escalado|Rapid trigger|SOLO TÚ|Abre esta carpeta y elige todos sus archivos (.cfg, .vcfg, .txt):|Archivos de config|Código de mira|O pega comandos y binds como texto|Guardar|Guardando…|La página se actualizó, inténtalo de nuevo|No se pudo guardar, inténtalo de nuevo|Archivos leídos|Ajustes|binds|Pulsa Guardar.|Estirado|Barras negras|Nativo|Procesador|Tarjeta gráfica|Placa base|RAM|Refrigeración|Fuente|Caja|Auriculares|Ratón|Teclado|Alfombrilla|Monitor|2.º monitor|Idioma`],
+pt:['Português',`Copiar|Copiado|Falhou|Fechar|Enviar cfg|Baixar cfg|Pronto|Falha ao baixar|Configurações do CS2|Mira|Radar|Opções de inicialização|Binds|Descrição|Atualizado|PC|Periféricos|Sensi|Sensi do zoom|Taxa de polling|Resolução|Escala|Rapid trigger|SÓ VOCÊ|Abra esta pasta e selecione todos os arquivos dela (.cfg, .vcfg, .txt):|Arquivos de config|Código da mira|Ou cole comandos e binds como texto|Salvar|Salvando…|A página foi atualizada, tente de novo|Não foi possível salvar, tente de novo|Arquivos lidos|Configurações|binds|Clique em Salvar.|Esticado|Barras pretas|Nativo|Processador|Placa de vídeo|Placa-mãe|RAM|Refrigeração|Fonte|Gabinete|Headset|Mouse|Teclado|Mousepad|Monitor|2º monitor|Idioma`],
+pl:['Polski',`Kopiuj|Skopiowano|Błąd|Zamknij|Wgraj cfg|Pobierz cfg|Gotowe|Nie udało się pobrać|Ustawienia CS2|Celownik|Radar|Opcje uruchamiania|Bindy|Opis|Zaktualizowano|PC|Peryferia|Czułość|Czułość zoomu|Polling rate|Rozdzielczość|Skalowanie|Rapid trigger|TYLKO TY|Otwórz ten folder i wybierz wszystkie pliki (.cfg, .vcfg, .txt):|Pliki configu|Kod celownika|Albo wklej komendy i bindy jako tekst|Zapisz|Zapisywanie…|Strona się zaktualizowała, spróbuj ponownie|Nie udało się zapisać, spróbuj ponownie|Wczytane pliki|Ustawienia|bindy|Kliknij Zapisz.|Rozciągnięty|Czarne pasy|Natywny|Procesor|Karta graficzna|Płyta główna|RAM|Chłodzenie|Zasilacz|Obudowa|Słuchawki|Mysz|Klawiatura|Podkładka|Monitor|Drugi monitor|Język`],
+tr:['Türkçe',`Kopyala|Kopyalandı|Başarısız|Kapat|Cfg yükle|Cfg indir|Tamam|İndirilemedi|CS2 ayarları|Nişangah|Radar|Başlatma seçenekleri|Bindler|Açıklama|Güncellendi|PC|Ekipman|Hassasiyet|Zoom hassasiyeti|Yoklama hızı|Çözünürlük|Ölçekleme|Rapid trigger|SADECE SEN|Bu klasörü aç ve içindeki tüm dosyaları seç (.cfg, .vcfg, .txt):|Config dosyaları|Nişangah kodu|Veya komutları ve bindleri metin olarak yapıştır|Kaydet|Kaydediliyor…|Sayfa güncellendi, tekrar dene|Kaydedilemedi, tekrar dene|Okunan dosya|Ayar|bind|Kaydet'e bas.|Uzatılmış|Siyah kenarlar|Yerel|İşlemci|Ekran kartı|Anakart|RAM|Soğutma|Güç kaynağı|Kasa|Kulaklık|Fare|Klavye|Mousepad|Monitör|2. monitör|Dil`],
+zh:['中文',`复制|已复制|失败|关闭|上传 cfg|下载 cfg|完成|下载失败|CS2 设置|准星|雷达|启动项|按键绑定|说明|更新于|电脑|外设|灵敏度|开镜灵敏度|回报率|分辨率|缩放模式|快速触发|仅你可见|打开此文件夹并选择其中所有文件（.cfg、.vcfg、.txt）：|配置文件|准星代码|或以文本粘贴指令和绑定|保存|正在保存…|页面已更新，请重试|保存失败，请重试|已读取文件|设置|绑定|请点击保存。|拉伸|黑边|原生|处理器|显卡|主板|内存|散热|电源|机箱|耳机|鼠标|键盘|鼠标垫|显示器|副显示器|语言`],
+ja:['日本語',`コピー|コピーしました|失敗|閉じる|cfg をアップロード|cfg をダウンロード|完了|ダウンロード失敗|CS2 設定|クロスヘア|レーダー|起動オプション|バインド|説明|更新日|PC|デバイス|感度|ズーム感度|ポーリングレート|解像度|スケーリング|ラピッドトリガー|自分だけ|このフォルダを開いて中のファイルをすべて選択（.cfg、.vcfg、.txt）：|設定ファイル|クロスヘアコード|またはコマンドとバインドをテキストで貼り付け|保存|保存中…|ページが更新されました。もう一度お試しください|保存できませんでした。もう一度お試しください|読み込んだファイル|設定|バインド|保存を押してください。|ストレッチ|黒帯|ネイティブ|CPU|GPU|マザーボード|メモリ|冷却|電源|ケース|ヘッドセット|マウス|キーボード|マウスパッド|モニター|サブモニター|言語`],
+ko:['한국어',`복사|복사됨|실패|닫기|cfg 업로드|cfg 다운로드|완료|다운로드 실패|CS2 설정|크로스헤어|레이더|실행 옵션|바인드|설명|업데이트|PC|장비|감도|줌 감도|폴링 레이트|해상도|스케일링|래피드 트리거|나만 보기|이 폴더를 열고 안의 파일을 모두 선택하세요 (.cfg, .vcfg, .txt):|설정 파일|크로스헤어 코드|또는 명령어와 바인드를 텍스트로 붙여넣기|저장|저장 중…|페이지가 업데이트되었습니다. 다시 시도하세요|저장하지 못했습니다. 다시 시도하세요|읽은 파일|설정|바인드|저장을 누르세요.|늘림|검은 여백|기본|CPU|그래픽카드|메인보드|램|쿨링|파워|케이스|헤드셋|마우스|키보드|마우스패드|모니터|보조 모니터|언어`]
+};
+const KEYS2=['steam','logout','mypage','edit','nickname','links','saved','nopage','loadfail','own','loginfail'];
+const LANGS2={
+en:`Sign in with Steam|Sign out|My page|Edit page|Nickname|Links|Saved|This player has no page yet|Could not load the page|Sign in with Steam to make a page like this with your own cfg and setup|Steam sign-in failed, try again`,
+ru:`Войти через Steam|Выйти|Моя страница|Редактировать|Ник|Ссылки|Сохранено|У этого игрока пока нет страницы|Не удалось загрузить страницу|Войди через Steam, чтобы сделать такую же страницу со своим кфг и сетапом|Не получилось войти через Steam, попробуй ещё раз`,
+uk:`Увійти через Steam|Вийти|Моя сторінка|Редагувати|Нік|Посилання|Збережено|У цього гравця ще немає сторінки|Не вдалося завантажити сторінку|Увійди через Steam, щоб зробити таку саму сторінку зі своїм кфг і сетапом|Не вдалося увійти через Steam, спробуй ще раз`,
+no:`Logg inn med Steam|Logg ut|Min side|Rediger siden|Kallenavn|Lenker|Lagret|Denne spilleren har ingen side ennå|Kunne ikke laste siden|Logg inn med Steam for å lage en slik side med din egen cfg og ditt eget oppsett|Steam-innlogging feilet, prøv igjen`,
+de:`Mit Steam anmelden|Abmelden|Meine Seite|Seite bearbeiten|Nickname|Links|Gespeichert|Dieser Spieler hat noch keine Seite|Seite konnte nicht geladen werden|Melde dich mit Steam an, um so eine Seite mit deiner eigenen Cfg und deinem Setup zu erstellen|Steam-Anmeldung fehlgeschlagen, versuch es noch mal`,
+fr:`Se connecter avec Steam|Se déconnecter|Ma page|Modifier la page|Pseudo|Liens|Enregistré|Ce joueur n'a pas encore de page|Impossible de charger la page|Connecte-toi avec Steam pour créer une page comme celle-ci avec ton cfg et ton setup|Échec de la connexion Steam, réessaie`,
+es:`Iniciar sesión con Steam|Cerrar sesión|Mi página|Editar página|Apodo|Enlaces|Guardado|Este jugador aún no tiene página|No se pudo cargar la página|Inicia sesión con Steam para crear una página así con tu propio cfg y setup|No se pudo iniciar sesión con Steam, inténtalo de nuevo`,
+pt:`Entrar com a Steam|Sair|Minha página|Editar página|Apelido|Links|Salvo|Este jogador ainda não tem página|Não foi possível carregar a página|Entre com a Steam para criar uma página assim com seu próprio cfg e setup|Falha ao entrar com a Steam, tente de novo`,
+pl:`Zaloguj przez Steam|Wyloguj|Moja strona|Edytuj stronę|Nick|Linki|Zapisano|Ten gracz nie ma jeszcze strony|Nie udało się wczytać strony|Zaloguj się przez Steam, aby stworzyć taką stronę ze swoim cfg i setupem|Logowanie przez Steam nie powiodło się, spróbuj ponownie`,
+tr:`Steam ile giriş yap|Çıkış yap|Sayfam|Sayfayı düzenle|Takma ad|Bağlantılar|Kaydedildi|Bu oyuncunun henüz sayfası yok|Sayfa yüklenemedi|Kendi cfg'n ve setup'ınla böyle bir sayfa yapmak için Steam ile giriş yap|Steam ile giriş başarısız, tekrar dene`,
+zh:`通过 Steam 登录|退出登录|我的页面|编辑页面|昵称|链接|已保存|该玩家还没有页面|页面加载失败|通过 Steam 登录，用你自己的 cfg 和配置做一个这样的页面|Steam 登录失败，请重试`,
+ja:`Steam でログイン|ログアウト|マイページ|ページを編集|ニックネーム|リンク|保存しました|このプレイヤーにはまだページがありません|ページを読み込めませんでした|Steam でログインして、自分の cfg と環境でこんなページを作ろう|Steam ログインに失敗しました。もう一度お試しください`,
+ko:`Steam으로 로그인|로그아웃|내 페이지|페이지 편집|닉네임|링크|저장됨|이 플레이어는 아직 페이지가 없습니다|페이지를 불러오지 못했습니다|Steam으로 로그인해서 내 cfg와 세팅으로 이런 페이지를 만들어 보세요|Steam 로그인에 실패했습니다. 다시 시도하세요`
+};
+let lang='en';try{const s=localStorage.getItem('nefy_lang');if(s&&LANGS[s])lang=s}catch(_){}
+const DICT={};
+for(const[k,[,txt]]of Object.entries(LANGS)){
+  const a=txt.split('|'),b=(LANGS2[k]||'').split('|');DICT[k]={};
+  KEYS.forEach((key,i)=>DICT[k][key]=a[i]);KEYS2.forEach((key,i)=>{if(b[i])DICT[k][key]=b[i]});
+}
+function t(k){return (DICT[lang]&&DICT[lang][k])||DICT.en[k]||k}
+function setLang(l){lang=l;try{localStorage.setItem('nefy_lang',l)}catch(_){}document.documentElement.lang=l;render()}
+document.documentElement.lang=lang;
+
+const app=document.getElementById('app');
+const route=location.pathname.match(/^\/u\/(\d{17})\/?$/);
+const pageId=route?route[1]:OWNER;
+const loginFailed=new URLSearchParams(location.search).get('login')==='failed';
+if(loginFailed)history.replaceState(null,'',location.pathname);
+let S=null,me=null,state='loading',editing=false,draft=null,pdraft=null,status='',flash='';
+const canWrite=()=>!!(me&&S&&me===S.steamid);
+
+function fileBase(){return (S.nick||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'')||'cfg'}
+function cfgText(){
+  const c=S.cs,cv=c.cvars||{},L=['// '+S.nick+' CS2 config','// Put this file in Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg','// and type in console: exec '+fileBase(),''];
+  if(c.crosshair)L.push('// Crosshair code (import in settings): '+c.crosshair);
+  if(c.launch)L.push('// Launch options: '+c.launch);
+  L.push('');
+  for(const k of Object.keys(cv))L.push(k+' "'+String(cv[k]).replace(/"/g,'')+'"');
+  if(c.binds&&c.binds.length){L.push('');for(const[k,v]of c.binds)L.push('bind "'+k.replace(/"/g,'')+'" "'+v.replace(/"/g,"'")+'"')}
+  L.push('','echo "'+S.nick.replace(/"/g,'')+' cfg loaded"');
+  return L.join('\r\n')+'\r\n';
+}
+function download(btn){
+  try{
+    const u=URL.createObjectURL(new Blob([cfgText()],{type:'text/plain'}));
+    const a=el('a',{href:u,download:fileBase()+'.cfg'});document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),4000);btn.textContent=t('done');
+  }catch(_){btn.textContent=t('dlfail')}
+  setTimeout(()=>btn.textContent=t('download'),1800);
+}
+
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const k of kids){if(k!=null)e.append(k)}return e}
+function line(keys,cv){return keys.filter(k=>cv[k]!==undefined&&cv[k]!=='').map(k=>k+' '+cv[k]).join(';')}
+async function copy(text,btn){try{await navigator.clipboard.writeText(text);btn.textContent=t('copied')}catch(_){btn.textContent=t('failed')}setTimeout(()=>btn.textContent=t('copy'),1500)}
+function cmdBlock(title,text){
+  if(!text)return null;
+  const b=el('button',{type:'button',class:'ghost',text:t('copy')});b.addEventListener('click',()=>copy(text,b));
+  return el('div',{class:'cmd'},el('h3',{text:title}),el('div',{class:'row'},el('code',{text:text}),b));
+}
+function stat(label,val){const v=(val==null||val==='')?'—':String(val);return el('div',{class:'stat'+(v==='—'?' empty':'')},el('small',{text:label}),el('b',{text:v}))}
+function specs(title,tag,rows){const d=el('dl');for(const[a,b]of rows){d.append(el('dt',{text:t(a)}),el('dd',{class:b?'':'none',text:b||'—'}))}return el('section',null,el('h2',null,title,' ',el('span',{text:tag})),d)}
+function langSelect(){
+  const s=el('select',{id:'lang','aria-label':t('language'),class:'langsel'});
+  for(const[k,[name]]of Object.entries(LANGS)){const o=el('option',{value:k,text:name});if(k===lang)o.selected=true;s.append(o)}
+  s.addEventListener('change',()=>setLang(s.value));return s;
+}
+function steamBtn(primary){return el('a',{class:'pill'+(primary?' primary':''),href:'/api/auth/steam'},t('steam'))}
+function authBar(){
+  if(!me)return[steamBtn(false)];
+  return[me!==(S?S.steamid:pageId)?el('a',{class:'pill',href:'/u/'+me,text:t('mypage')}):null,
+    el('a',{class:'pill',href:'/api/auth/logout',text:t('logout')})];
+}
+function hz(){const m=((S.gear||[]).find(([k])=>k==='Monitor')||[])[1];const r=(m||'').match(/(\d{2,3})\s*Hz/i);return r?r[1]+' Hz':''}
+function ava(){return /^https:\/\/[a-z0-9.-]+\.(steamstatic|akamaihd)\.(com|net)\//i.test(S.avatar||'')?el('img',{class:'ava',src:S.avatar,alt:'',width:'40',height:'40'}):null}
+
+function render(){
+  app.replaceChildren();
+  const tags=el('div',{class:'tags'},langSelect());
+  if(state!=='ok'){
+    document.title='CFG';
+    tags.append(...authBar().filter(Boolean));
+    app.append(el('div',{class:'wrap'},
+      el('header',null,el('div',null,el('div',{class:'eyebrow',text:'Setup / CS2'}),el('h1',{text:'cfg'})),tags),
+      state==='loading'?null:el('section',{class:'cs'},
+        el('p',{class:'desc',text:t(state==='missing'?'nopage':'loadfail')}),
+        loginFailed?el('p',{class:'ok',text:t('loginfail')}):null,
+        me?null:el('div',{class:'cta'},el('p',{class:'muted',text:t('own')}),steamBtn(true)))));
+    return;
+  }
+  document.title=S.nick+' · CFG';
+  const c=S.cs,cv=c.cvars||{};
+  const sens=cv.sensitivity, dpi=parseFloat(c.dpi);
+  const edpi=(dpi&&parseFloat(sens))?Math.round(dpi*parseFloat(sens)):'';
+  const zoom=cv.zoom_sensitivity_ratio||cv.zoom_sensitivity_ratio_mouse;
+  const h=hz();if(h)tags.append(el('span',{class:'tag',text:h}));
+  tags.append(...authBar().filter(Boolean));
+  if(canWrite())tags.append(el('button',{type:'button',text:editing?t('close'):t('edit'),onclick:toggleEdit}));
+  const head=el('header',null,
+    el('div',null,el('div',{class:'eyebrow',text:'Setup / CS2'}),el('div',{class:'who'},ava(),el('h1',{text:S.nick})),
+      el('div',{class:'links'},...(S.links||[]).filter(([,u])=>/^https:\/\//.test(u)).map(([n,u],i)=>el('a',{class:'pill'+(i===0?' primary':''),href:u,target:'_blank',rel:'noopener noreferrer'},n,el('span',{class:'arr','aria-hidden':'true',text:'↗'}))))),
+    tags);
+  const dlBtn=el('button',{type:'button',text:t('download')});dlBtn.addEventListener('click',()=>download(dlBtn));
+  const cs=el('section',{class:'cs'},
+    el('div',{class:'actions',style:'justify-content:space-between'},el('h2',{style:'margin:0'},t('cs2')+' ',el('span',{text:'CONFIG'})),dlBtn),
+    el('div',{class:'stats'},stat('DPI',c.dpi),stat(t('sens'),sens),stat('eDPI',edpi),stat(t('zoom'),zoom),stat(t('polling'),c.polling),stat(t('res'),c.res),stat(t('scaling'),c.scaling?t(c.scaling):''),stat(t('rapid'),c.rapid)),
+    el('div',{class:'cmds'},
+      cmdBlock(t('crosshair'),c.crosshair),
+      cmdBlock('Viewmodel',line(GROUPS.viewmodel,cv)),
+      cmdBlock('HUD',line(GROUPS.hud,cv)),
+      cmdBlock(t('radar'),line(GROUPS.radar,cv)),
+      cmdBlock(t('launch'),c.launch)),
+    c.binds&&c.binds.length?el('div',null,el('h3',{text:t('binds')}),el('div',{class:'binds'},el('table',null,el('tbody',null,...c.binds.map(([k,v])=>el('tr',null,el('td',{text:k}),el('td',{text:v}))))))):null,
+    c.desc?el('div',null,el('h3',{text:t('desc')}),el('p',{class:'desc',text:c.desc})):null
+  );
+  app.append(el('div',{class:'wrap'},head,
+    loginFailed&&!me?el('p',{class:'ok',text:t('loginfail')}):null,
+    editing?editor():null,
+    el('div',{class:'grid'},specs(t('pc'),'BUILD',S.pc||[]),specs(t('gear'),'PERIPHERALS',S.gear||[])),
+    cs,
+    me?null:el('section',{class:'cta'},el('p',{class:'muted',text:t('own')}),steamBtn(true)),
+    el('footer',{text:(flash?flash+' · ':'')+t('updated')+': '+S.updated})));
+}
+
+const LINK_NAMES=['Steam','FACEIT','Trade'];
+function toggleEdit(){
+  editing=!editing;status='';
+  if(editing){
+    draft=JSON.parse(JSON.stringify(S.cs));draft.cvars=draft.cvars||{};draft.binds=draft.binds||[];
+    const links={};for(const[n,u]of S.links||[])links[n]=u;
+    pdraft={nick:S.nick,links,pc:JSON.parse(JSON.stringify(S.pc||[])),gear:JSON.parse(JSON.stringify(S.gear||[]))};
+  }else{draft=pdraft=null}
+  render();
+}
+function input(id,value,onInput,attrs){const i=el('input',Object.assign({id,type:'text'},attrs||{}));i.value=value||'';i.addEventListener('input',()=>onInput(i.value));return i}
+function field(label,key,type,opts){
+  const id='f_'+key;let inp;
+  if(type==='select'){inp=el('select',{id});for(const o of opts){const op=el('option',{value:o,text:o?t(o):'—'});if((draft[key]||'')===o)op.selected=true;inp.append(op)}}
+  else if(type==='textarea'){inp=el('textarea',{id});inp.value=draft[key]||''}
+  else{inp=el('input',{id,type:'text'});inp.value=draft[key]||''}
+  inp.addEventListener('input',()=>{draft[key]=inp.value});
+  return el('label',{for:id,class:type==='textarea'?'full':''},label,inp);
+}
+function rowsEditor(title,rows,prefix){
+  return el('div',{class:'form full'},el('h3',{class:'full',text:title}),
+    ...rows.map((r,i)=>el('label',{for:prefix+i},t(r[0]),input(prefix+i,r[1],v=>{r[1]=v}))));
+}
+function editor(){
+  const file=el('input',{type:'file',id:'f_files',multiple:'',accept:'.cfg,.vcfg,.txt'});
+  const paste=el('textarea',{id:'f_paste',placeholder:'viewmodel_fov 68;bind "f" "noclip"'});
+  const msg=el('p',{class:'ok',text:status});
+  file.addEventListener('change',async()=>{
+    let n=0,b=0;
+    for(const f of file.files){const r=parseText(f.name,await f.text());n+=r.n;b+=r.b}
+    msg.textContent=t('filesread')+': '+file.files.length+'. '+t('settings')+': '+n+', '+t('bindsw')+': '+b+'. '+t('presssave');
+  });
+  const save=el('button',{type:'button',text:t('save')});
+  save.addEventListener('click',async()=>{
+    if(paste.value.trim())parseText('paste.cfg',paste.value);
+    save.disabled=true;msg.textContent=t('saving');
+    const links=LINK_NAMES.filter(n=>(pdraft.links[n]||'').trim()).map(n=>[n,pdraft.links[n].trim()])
+      .concat((S.links||[]).filter(([n])=>!LINK_NAMES.includes(n)));
+    const next=Object.assign({},S,{nick:pdraft.nick,links,pc:pdraft.pc,gear:pdraft.gear,cs:draft});
+    try{
+      const r=await fetch('/api/profile',{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(next)});
+      if(r.status===401){me=null;editing=false;render();return}
+      if(!r.ok)throw new Error(r.status);
+      S=await r.json();editing=false;draft=pdraft=null;flash=t('saved');render();
+      setTimeout(()=>{flash='';if(!editing)render()},2500);
+    }catch(_){save.disabled=false;msg.textContent=t('savefail')}
+  });
+  return el('section',{class:'editor'},
+    el('h2',null,t('edit')+' ',el('span',{text:t('onlyyou')})),
+    el('div',{class:'form'},
+      el('label',{for:'p_nick'},t('nickname'),input('p_nick',pdraft.nick,v=>{pdraft.nick=v},{maxlength:'32'})),
+      ...LINK_NAMES.map(n=>el('label',{for:'p_l_'+n},n+' URL',input('p_l_'+n,pdraft.links[n],v=>{pdraft.links[n]=v},{type:'url',placeholder:'https://'}))),
+      rowsEditor(t('pc'),pdraft.pc,'p_pc_'),
+      rowsEditor(t('gear'),pdraft.gear,'p_gear_'),
+      el('h3',{class:'full',text:t('cs2')}),
+      el('div',{class:'drop full'},
+        el('p',{class:'muted',text:t('openfolder')}),
+        el('div',{class:'path',text:'C:/Program Files (x86)/Steam/userdata/<Steam ID3>/730/local/cfg'}),
+        el('label',{for:'f_files'},t('cfgfiles'),file)),
+      field('DPI','dpi'),field(t('polling'),'polling','select',['','1000 Hz','2000 Hz','4000 Hz','8000 Hz']),
+      field(t('res'),'res'),field(t('scaling'),'scaling','select',['','Stretched','Black bars','Native']),
+      field(t('rapid'),'rapid'),field(t('xcode'),'crosshair'),
+      field(t('launch'),'launch','textarea'),
+      el('label',{for:'f_paste',class:'full'},t('paste'),paste),
+      field(t('desc'),'desc','textarea')),
+    el('div',{class:'actions'},save,msg));
+}
+
+function parseText(name,text){
+  let n=0,b=0;const isKeys=/keys/i.test(name);const binds=new Map(draft.binds||[]);let video={};
+  const take=(k,v)=>{k=k.toLowerCase();if(KEEP.has(k)){draft.cvars[k]=v;n++}else if(k.startsWith('setting.')){video[k]=v}};
+  if(/\.(vcfg|txt)$/i.test(name)){
+    const re=/"([^"]+)"\s+"([^"]*)"/g;let m;
+    if(isKeys){binds.clear();while((m=re.exec(text))){if(!DEFAULT_CMDS.has(m[2].trim().toLowerCase())&&m[2].trim()!==''){binds.set(m[1],m[2]);b++}}}
+    else while((m=re.exec(text)))take(m[1],m[2]);
+  }else{
+    for(let raw of text.split(/\r?\n/)){
+      raw=raw.replace(/\/\/.*$/,'');
+      for(let s of raw.match(/(?:[^;"]|"[^"]*")+/g)||[]){
+        s=s.trim();if(!s)continue;
+        let m=s.match(/^bind\s+"?([^"\s]+)"?\s+"?(.*?)"?$/i);
+        if(m){if(!DEFAULT_CMDS.has(m[2].trim().toLowerCase())){binds.set(m[1],m[2]);b++}continue}
+        m=s.match(/^([a-z_][\w.]*)\s+"?([^"]*)"?$/i);if(m)take(m[1],m[2].trim());
+      }
+    }
+  }
+  if(video['setting.defaultres']&&video['setting.defaultresheight']){draft.res=video['setting.defaultres']+'×'+video['setting.defaultresheight'];n++}
+  draft.binds=[...binds.entries()];
+  return{n,b};
+}
+
+render();
+(async()=>{
+  try{
+    const [mr,pr]=await Promise.all([fetch('/api/me',{credentials:'same-origin'}),fetch('/api/profile?id='+pageId)]);
+    if(mr.ok)me=(await mr.json()).steamid||null;
+    if(pr.status===404||pr.status===400)state='missing';
+    else if(!pr.ok)state='error';
+    else{S=await pr.json();state='ok'}
+  }catch(_){state='error'}
+  render();
+})();
+})();
+
+</script>
+</body>
+</html>
