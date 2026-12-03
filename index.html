@@ -45,6 +45,19 @@ dt{color:var(--muted);font-size:13px;padding-right:16px}
 dd{font-weight:500;font-size:14.5px;min-width:0;overflow-wrap:anywhere}
 dl > :nth-child(1),dl > :nth-child(2){border-top:0}
 .cs{display:flex;flex-direction:column;gap:22px}
+.stiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stiles .stat b{font-size:28px;font-variant-numeric:tabular-nums}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 14px;min-width:0}
+.chart h2{margin:0 0 10px 6px;font-size:16px}
+.srow{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.4em;align-items:center;gap:10px;padding:5px 6px;border-radius:8px}
+.srow:hover{background:var(--chip)}
+.blab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.btrack{height:10px;border-radius:0 4px 4px 0}
+.bfill{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
+.bval{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.srow:hover .bval{color:var(--ink)}
+@media (max-width:720px){.stiles{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{background:var(--chip);border-radius:12px;padding:14px 16px;min-width:0}
@@ -284,6 +297,8 @@ for(const[k,[,txt]]of Object.entries(LANGS)){
 }
 const EARPHONES={en:'Earphones',ru:'Вкладыши',uk:'Вкладиші',no:'Ørepropper',de:'In-Ears',fr:'Écouteurs',es:'Auriculares in-ear',pt:'Fones intra-auriculares',pl:'Słuchawki douszne',tr:'Kulak içi kulaklık',zh:'入耳式耳机',ja:'イヤホン',ko:'이어폰'};
 for(const[k,v]of Object.entries(EARPHONES))if(DICT[k])DICT[k].Earphones=v;
+const STATS_L={"en":"Stats|Settings of {n} pro players in numbers|Average eDPI|Median eDPI|Play on 4:3|Stretched|eDPI|DPI|Resolution|Aspect ratio|Scaling mode|Polling rate|Viewmodel FOV|Mouse brand|Other","ru":"Статистика|Настройки {n} про игроков в цифрах|Средний eDPI|Медианный eDPI|Играют в 4:3|Растянутое|eDPI|DPI|Разрешение|Соотношение сторон|Масштабирование|Частота опроса|FOV вьюмодели|Бренд мыши|Другое","uk":"Статистика|Налаштування {n} про гравців у цифрах|Середній eDPI|Медіанний eDPI|Грають у 4:3|Розтягнуте|eDPI|DPI|Роздільна здатність|Співвідношення сторін|Масштабування|Частота опитування|FOV в'юмоделі|Бренд миші|Інше","no":"Statistikk|Innstillingene til {n} proffer i tall|Gjennomsnittlig eDPI|Median eDPI|Spiller på 4:3|Strukket|eDPI|DPI|Oppløsning|Sideforhold|Skalering|Pollingrate|Viewmodel-FOV|Musemerke|Annet","de":"Statistik|Die Settings von {n} Profis in Zahlen|Durchschnittlicher eDPI|Median-eDPI|Spielen auf 4:3|Gestreckt|eDPI|DPI|Auflösung|Seitenverhältnis|Skalierung|Abfragerate|Viewmodel-FOV|Maus-Marke|Andere","fr":"Statistiques|Les réglages de {n} joueurs pros en chiffres|eDPI moyen|eDPI médian|Jouent en 4:3|Étiré|eDPI|DPI|Résolution|Format d'image|Mise à l'échelle|Taux d'interrogation|FOV du viewmodel|Marque de souris|Autre","es":"Estadísticas|La configuración de {n} jugadores pro en cifras|eDPI medio|eDPI mediano|Juegan en 4:3|Estirado|eDPI|DPI|Resolución|Relación de aspecto|Escalado|Tasa de sondeo|FOV del viewmodel|Marca de ratón|Otros","pt":"Estatísticas|As configurações de {n} jogadores pro em números|eDPI médio|eDPI mediano|Jogam em 4:3|Esticado|eDPI|DPI|Resolução|Proporção|Escala|Taxa de polling|FOV do viewmodel|Marca do mouse|Outros","pl":"Statystyki|Ustawienia {n} zawodowców w liczbach|Średnie eDPI|Mediana eDPI|Grają w 4:3|Rozciągnięty|eDPI|DPI|Rozdzielczość|Proporcje|Skalowanie|Częstotliwość odpytywania|FOV viewmodelu|Marka myszy|Inne","tr":"İstatistikler|{n} profesyonelin ayarları rakamlarla|Ortalama eDPI|Medyan eDPI|4:3 oynayanlar|Esnetilmiş|eDPI|DPI|Çözünürlük|En boy oranı|Ölçekleme|Yoklama hızı|Viewmodel FOV|Fare markası|Diğer","zh":"统计|{n} 名职业选手的设置数据|平均 eDPI|eDPI 中位数|使用 4:3|拉伸|eDPI|DPI|分辨率|宽高比|缩放模式|回报率|视角模型 FOV|鼠标品牌|其他","ja":"統計|プロ選手 {n} 人の設定を数字で|平均 eDPI|eDPI 中央値|4:3 でプレイ|引き伸ばし|eDPI|DPI|解像度|アスペクト比|スケーリング|ポーリングレート|ビューモデル FOV|マウスブランド|その他","ko":"통계|프로 선수 {n}명의 설정을 숫자로|평균 eDPI|eDPI 중앙값|4:3 사용|늘림|eDPI|DPI|해상도|화면 비율|스케일링|폴링 레이트|뷰모델 FOV|마우스 브랜드|기타"};
+for(const[k,v]of Object.entries(STATS_L))if(DICT[k])["stats","statsub","avgedpi","mededpi","share43","stretchedp","c_edpi","c_dpi","c_res","c_aspect","c_scale","c_poll","c_fov","c_mouse","other"].forEach((key,i)=>DICT[k][key]=v.split('|')[i]);
 function t(k){return (DICT[lang]&&DICT[lang][k])||DICT.en[k]||k}
 function setLang(l){lang=l;try{localStorage.setItem('nefy_lang',l)}catch(_){}document.documentElement.lang=l;render()}
 document.documentElement.lang=lang;
@@ -292,7 +307,7 @@ const app=document.getElementById('app');
 const PATH=location.pathname.replace(/\/+$/,'')||'/';
 const route=PATH.match(/^\/u\/(\d{17})$/);
 const proRoute=PATH.match(/^\/pro\/([a-z0-9_.-]+)$/i);
-const view=route?'user':proRoute?'pro':PATH==='/pro'?'pros':PATH==='/crosshairs'?'crosshairs':PATH==='/players'?'players':'home';
+const view=route?'user':proRoute?'pro':PATH==='/pro'?'pros':PATH==='/crosshairs'?'crosshairs':PATH==='/players'?'players':PATH==='/stats'?'stats':'home';
 const isHome=view==='home';
 let pros=null,redraw=null;
 const pageId=route?route[1]:null;
@@ -443,6 +458,7 @@ function nav(){
     el('div',{class:'navlinks'},
       navLink('/pro','pro',t('pros'),view==='pros'||view==='pro'),
       navLink('/crosshairs','crosshair',t('crosshairs'),view==='crosshairs'),
+      navLink('/stats','stats',t('stats'),view==='stats'),
       navLink('/players','players',t('players'),view==='players')),
     search,right);
 }
@@ -452,6 +468,7 @@ const ICONS={
   crosshair:['M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z','M12 2v5','M12 17v5','M2 12h5','M17 12h5'],
   players:['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2','M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8z','M22 21v-2a4 4 0 0 0-3-3.87','M16 3.13a4 4 0 0 1 0 7.75'],
   sun:['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z','M12 2v2','M12 20v2','M4.93 4.93l1.41 1.41','M17.66 17.66l1.41 1.41','M2 12h2','M20 12h2','M6.34 17.66l-1.41 1.41','M19.07 4.93l-1.41 1.41'],
+  stats:['M3 21h18','M7 17v-6','M12 17V5','M17 17v-9'],
   moon:['M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z']
 };
 // Light/dark switch; the choice is kept in this browser.
@@ -536,6 +553,7 @@ function render(){
   if(view==='pros'){renderPros(page);return}
   if(view==='crosshairs'){renderCrosshairs(page);return}
   if(view==='players'){renderPlayers(page);return}
+  if(view==='stats'){renderStats(page);return}
   if(state!=='ok'){
     document.title='CFG';
     page.append(el('div',{class:'wrap'},
@@ -611,6 +629,50 @@ function renderPlayers(page){
     el('div',{class:'ptitle'},el('h1',{class:'htitle',style:'text-align:left'},t('players')+' ',players?el('span',{class:'muted',text:String(players.length)}):null)),
     el('section',{class:'players'},playersBox),el('footer',{text:'CFG'})));
   redraw=drawPlayers;drawPlayers();
+}
+
+// Pro settings in numbers. Each chart is one series of counts, drawn as horizontal bars with the share as a direct label.
+function countBy(list,key){const m=new Map();for(const p of list){const k=key(p);if(k!=null&&k!=='')m.set(k,(m.get(k)||0)+1)}return m}
+function topRows(m,n){const r=[...m].sort((a,b)=>b[1]-a[1]);if(r.length<=n)return r;const o=r.slice(n-1).reduce((a,[,v])=>a+v,0);return [...r.slice(0,n-1),[t('other'),o]]}
+function chart(title,rows){
+  const total=rows.reduce((a,[,v])=>a+v,0)||1,max=Math.max(1,...rows.map(([,v])=>v));
+  return el('section',{class:'chart'},el('h2',{text:title}),...rows.map(([k,v])=>{
+    const pct=Math.round(v/total*100);
+    return el('div',{class:'srow',title:k+': '+v+' / '+total+' ('+pct+'%)'},el('span',{class:'blab',text:k}),
+      el('span',{class:'btrack'},el('span',{class:'bfill',style:'width:'+(v/max*100).toFixed(1)+'%'})),el('span',{class:'bval',text:pct+'%'}));
+  }));
+}
+function renderStats(page){
+  document.title=t('stats')+' · CFG';
+  const box=el('div');
+  page.append(el('div',{class:'wrap'},
+    el('div',{class:'ptitle'},el('h1',{class:'htitle',style:'text-align:left',text:t('stats')}),
+      el('p',{class:'hsub',text:t('statsub').replace('{n}',pros?pros.length:'…')})),box,el('footer',{text:'CFG'})));
+  if(!pros){box.append(el('p',{class:'muted',text:'…'}));return}
+  const P=pros;
+  const ed=P.map(p=>edpiOf(p.cs.dpi,(p.cs.cvars||{}).sensitivity)).filter(Boolean).sort((a,b)=>a-b);
+  const avg=ed.length?Math.round(ed.reduce((a,b)=>a+b,0)/ed.length):'';
+  const med=ed.length?Math.round(ed.length%2?ed[(ed.length-1)/2]:(ed[ed.length/2-1]+ed[ed.length/2])/2):'';
+  const asp=p=>((p.cs.res||'').match(/^\d+×\d+ \((\d+:\d+)\)$/)||[])[1];
+  const aspM=countBy(P,asp),aspN=[...aspM.values()].reduce((a,b)=>a+b,0);
+  const SC=['Stretched','Black bars','Native'];
+  const scM=countBy(P,p=>SC.includes(p.cs.scaling)?t(p.cs.scaling):null),scN=[...scM.values()].reduce((a,b)=>a+b,0);
+  const pc=(n,d)=>d?Math.round(n/d*100)+'%':'';
+  const B=[[0,600,'< 600'],[600,800,'600–799'],[800,1000,'800–999'],[1000,1200,'1000–1199'],[1200,1400,'1200–1399'],[1400,1e9,'1400+']];
+  const edRows=B.map(([a,b,l])=>[l,ed.filter(v=>v>=a&&v<b).length]);
+  const dpiRows=topRows(countBy(P,p=>/^\d+$/.test(p.cs.dpi||'')?p.cs.dpi:null),4);
+  const resRows=topRows(countBy(P,p=>((p.cs.res||'').match(/^\d+×\d+/)||[])[0]),6);
+  const pollRows=topRows(countBy(P,p=>{const n=parseInt(p.cs.polling);return n?n+' Hz':null}),5).sort((a,b)=>(parseInt(a[0])||1e9)-(parseInt(b[0])||1e9));
+  const fovRows=topRows(countBy(P,p=>(p.cs.cvars||{}).viewmodel_fov),3);
+  const brand=p=>{const m=((p.gear||[]).find(([k])=>k==='Mouse')||[])[1];if(!m)return null;const w=m.split(/\s+/)[0];return w.toUpperCase()===w&&w.length>3?w:w[0].toUpperCase()+w.slice(1)};
+  const mouseRows=topRows(countBy(P,brand),6);
+  box.append(
+    el('div',{class:'stiles'},stat(t('avgedpi'),avg),stat(t('mededpi'),med),stat(t('share43'),pc(aspM.get('4:3')||0,aspN)),stat(t('stretchedp'),pc(scM.get(t('Stretched'))||0,scN))),
+    el('div',{class:'charts'},
+      chart(t('c_edpi'),edRows),chart(t('c_dpi'),dpiRows),
+      chart(t('c_res'),resRows),chart(t('c_aspect'),topRows(aspM,4)),
+      chart(t('c_scale'),[...scM].sort((a,b)=>b[1]-a[1])),chart(t('c_poll'),pollRows),
+      chart(t('c_fov'),fovRows),mouseRows.length?chart(t('c_mouse'),mouseRows):null));
 }
 
 function renderPros(page){
@@ -831,12 +893,12 @@ render();
       return {x:PAD+i*cw,L,rows,speed:R(28,55),acc:0,pause:R(0,1200)}});
   }
   function draw(){
-    ctx.clearRect(0,0,W,H);ctx.font=FONT+'px "Geist Mono",ui-monospace,Consolas,monospace';ctx.textBaseline='top';
+    ctx.clearRect(0,0,W,H);const th=document.documentElement.dataset.theme,lt=th?th==='light':!matchMedia('(prefers-color-scheme: dark)').matches;color=lt?'#5b636d':(getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||color);const k=lt?1.9:1;ctx.font=FONT+'px "Geist Mono",ui-monospace,Consolas,monospace';ctx.textBaseline='top';
     for(const c of cols){
       const vis=c.L.slice(-c.rows),y0=H-PAD-vis.length*LH;
       vis.forEach((l,i)=>{
         const y=y0+i*LH,cur=i===vis.length-1;
-        ctx.globalAlpha=cur?.5:.16+.18*(i/vis.length);ctx.fillStyle=color;
+        ctx.globalAlpha=Math.min(.85,(cur?.5:.16+.18*(i/vis.length))*k);ctx.fillStyle=color;
         ctx.fillText(l.p+l.t.slice(0,Math.floor(l.n)),c.x,y);
         if(cur&&Math.floor(performance.now()/500)%2===0){const w=ctx.measureText(l.p+l.t.slice(0,Math.floor(l.n))).width;ctx.fillRect(c.x+w+2,y+2,7,FONT)}
       });
