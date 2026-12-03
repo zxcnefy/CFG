@@ -292,7 +292,7 @@ const app=document.getElementById('app');
 const PATH=location.pathname.replace(/\/+$/,'')||'/';
 const route=PATH.match(/^\/u\/(\d{17})$/);
 const proRoute=PATH.match(/^\/pro\/([a-z0-9_.-]+)$/i);
-const view=route?'user':proRoute?'pro':PATH==='/pro'?'pros':PATH==='/crosshairs'?'crosshairs':'home';
+const view=route?'user':proRoute?'pro':PATH==='/pro'?'pros':PATH==='/crosshairs'?'crosshairs':PATH==='/players'?'players':'home';
 const isHome=view==='home';
 let pros=null,redraw=null;
 const pageId=route?route[1]:null;
@@ -431,7 +431,7 @@ function nav(){
   const search=el('input',{type:'search',class:'search',placeholder:t('search'),'aria-label':t('search')});
   search.value=query;
   search.addEventListener('input',()=>{query=search.value;if(redraw)redraw()});
-  search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!redraw)location.href='/?q='+encodeURIComponent(search.value)+'#players'});
+  search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!redraw)location.href='/players?q='+encodeURIComponent(search.value)});
   const right=el('div',{class:'navr'},themeBtn(),langSelect(),
     el('a',{class:'pill primary',href:uploadHref(),onclick:onUpload},t('upload')));
   if(me){
@@ -443,7 +443,7 @@ function nav(){
     el('div',{class:'navlinks'},
       navLink('/pro','pro',t('pros'),view==='pros'||view==='pro'),
       navLink('/crosshairs','crosshair',t('crosshairs'),view==='crosshairs'),
-      navLink('/#players','players',t('players'),false)),
+      navLink('/players','players',t('players'),view==='players')),
     search,right);
 }
 const NS='http://www.w3.org/2000/svg';
@@ -518,7 +518,8 @@ function drawPlayers(){
   const q=query.trim().toLowerCase();
   const list=players.filter(p=>!q||(p.nick||'').toLowerCase().includes(q));
   if(!list.length){playersBox.replaceChildren(el('p',{class:'muted',text:t('noplayers')}));return}
-  playersBox.replaceChildren(scrollRow(list.map(p=>{
+  const wrap=view==='players'?(c=>el('div',{class:'pcards'},...c)):scrollRow;
+  playersBox.replaceChildren(wrap(list.map(p=>{
     const meta=[p.sens?t('sens')+' '+p.sens:'',p.dpi?p.dpi+' DPI':''].filter(Boolean).join(' · ');
     return el('a',{class:'pcard',href:p.href||'/u/'+p.id},avaImg((p.avatar||'').replace(/_medium.jpg$/,'_full.jpg'),p.nick,'pava'),
       el('b',{text:p.nick}),el('small',{text:meta||t('updated')+': '+p.updated}));
@@ -534,6 +535,7 @@ function render(){
   if(view==='home'){renderHome(page);return}
   if(view==='pros'){renderPros(page);return}
   if(view==='crosshairs'){renderCrosshairs(page);return}
+  if(view==='players'){renderPlayers(page);return}
   if(state!=='ok'){
     document.title='CFG';
     page.append(el('div',{class:'wrap'},
@@ -587,18 +589,27 @@ function renderHome(page){
       loginFailed&&!me?el('p',{class:'ok',text:t('loginfail')}):null,
       el('div',{class:'hbtns'},
         el('a',{class:'pill primary big',href:uploadHref()},me?t('upload'):t('signupload')),
-        el('a',{class:'pill big',href:'#players'},t('browse'))),
+        el('a',{class:'pill big',href:'/players'},t('browse'))),
       el('div',{class:'games'},el('span',{class:'tag',text:'CS2'}))),
     el('section',{class:'players'},
       el('div',{class:'shead'},el('h2',{style:'margin:0'},t('pros')),el('a',{class:'navlink',href:'/pro',text:t('all')+' →'})),
       pros?proRow(pros.slice(0,30)):el('p',{class:'muted',text:'…'})),
     el('section',{id:'players',class:'players'},
-      el('h2',null,t('players')+' ',players?el('span',{text:String(players.length)}):null),
+      el('div',{class:'shead'},el('h2',{style:'margin:0'},t('players')+' ',players?el('span',{text:String(players.length)}):null),el('a',{class:'navlink',href:'/players',text:t('all')+' →'})),
       playersBox),
     el('section',{class:'players'},
       el('div',{class:'shead'},el('h2',{style:'margin:0'},t('crosshairs')),el('a',{class:'navlink',href:'/crosshairs',text:t('all')+' →'})),
       pros?scrollRow(pros.filter(p=>p.xh&&p.cs.crosshair).slice(0,30).map(p=>xhTile(p.nick,proTag(p),p.cs.crosshair,p.xh,'/pro/'+p.slug))):el('p',{class:'muted',text:'…'})),
     el('footer',{text:'CFG'})));
+  redraw=drawPlayers;drawPlayers();
+}
+
+function renderPlayers(page){
+  document.title=t('players')+' · CFG';
+  playersBox=el('div',{class:'pbox'});
+  page.append(el('div',{class:'wrap'},
+    el('div',{class:'ptitle'},el('h1',{class:'htitle',style:'text-align:left'},t('players')+' ',players?el('span',{class:'muted',text:String(players.length)}):null)),
+    el('section',{class:'players'},playersBox),el('footer',{text:'CFG'})));
   redraw=drawPlayers;drawPlayers();
 }
 
@@ -752,7 +763,7 @@ render();
   const meP=fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
   if(view!=='user'){
     const prosP=fetch('/pros.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
-    const pl=view==='home'||view==='crosshairs'?fetch('/api/players').then(r=>r.ok?r.json():[]).catch(()=>[]):null;
+    const pl=view==='home'||view==='crosshairs'||view==='players'?fetch('/api/players').then(r=>r.ok?r.json():[]).catch(()=>[]):null;
     meInfo=await meP;me=meInfo.steamid||null;render();
     const all=await prosP;pros=all.filter(p=>!p.streamer);
     if(pl){const api=await pl,ids=new Set(api.map(p=>p.id));players=[...api,...all.filter(p=>p.streamer&&!ids.has(p.steam)).map(starPlayer)]}

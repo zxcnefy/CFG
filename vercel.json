@@ -40,6 +40,10 @@
     {
       "source": "/crosshairs",
       "destination": "/index.html"
+    },
+    {
+      "source": "/players",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -90,6 +94,15 @@
     },
     {
       "source": "/u/:id",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/players",
       "headers": [
         {
           "key": "Cache-Control",
