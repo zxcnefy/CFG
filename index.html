@@ -262,19 +262,19 @@ ko:`내 cfg를 올리거나 다른 사람 것을 구경하세요|CS2 설정, 크
 };
 const KEYS4=['pros','crosshairs','prosub','xhsub','source','all'];
 const LANGS4={
-en:`Pro players|Crosshairs|Pros and streamers, ranked from strongest to weakest|Click a crosshair to copy its code|Source|All`,
-ru:`Pro игроки|Прицелы|Про игроки и стримеры — от самого сильного к самому слабому|Нажми на прицел, чтобы скопировать код|Источник|Все`,
-uk:`Pro гравці|Приціли|Про гравці та стримери — від найсильнішого до найслабшого|Натисни на приціл, щоб скопіювати код|Джерело|Усі`,
-no:`Proffspillere|Sikter|Proffer og streamere, rangert fra sterkest til svakest|Klikk på et sikte for å kopiere koden|Kilde|Alle`,
-de:`Profis|Fadenkreuze|Profis und Streamer, vom stärksten bis zum schwächsten|Klick auf ein Fadenkreuz, um den Code zu kopieren|Quelle|Alle`,
-fr:`Joueurs pro|Viseurs|Pros et streamers, du plus fort au plus faible|Clique sur un viseur pour copier son code|Source|Tous`,
-es:`Jugadores pro|Miras|Pros y streamers, del más fuerte al más débil|Haz clic en una mira para copiar su código|Fuente|Todos`,
-pt:`Jogadores pro|Miras|Pros e streamers, do mais forte ao mais fraco|Clique em uma mira para copiar o código|Fonte|Todos`,
-pl:`Zawodowcy|Celowniki|Zawodowcy i streamerzy, od najsilniejszego do najsłabszego|Kliknij celownik, aby skopiować kod|Źródło|Wszyscy`,
-tr:`Profesyoneller|Nişangahlar|Profesyoneller ve yayıncılar, en güçlüden en zayıfa|Kodu kopyalamak için nişangaha tıkla|Kaynak|Tümü`,
-zh:`职业选手|准星|职业选手和主播，按实力从强到弱排名|点击准星即可复制代码|来源|全部`,
-ja:`プロ選手|クロスヘア|プロ選手と配信者を強い順にランキング|クロスヘアをクリックしてコードをコピー|出典|すべて`,
-ko:`프로 선수|크로스헤어|프로 선수와 스트리머, 강한 순서대로|크로스헤어를 클릭하면 코드가 복사됩니다|출처|전체`
+en:`Pro players|Crosshairs|Pro players, ranked from strongest to weakest|Click a crosshair to copy its code|Source|All`,
+ru:`Pro игроки|Прицелы|Про игроки — от самого сильного к самому слабому|Нажми на прицел, чтобы скопировать код|Источник|Все`,
+uk:`Pro гравці|Приціли|Про гравці — від найсильнішого до найслабшого|Натисни на приціл, щоб скопіювати код|Джерело|Усі`,
+no:`Proffspillere|Sikter|Proffer, rangert fra sterkest til svakest|Klikk på et sikte for å kopiere koden|Kilde|Alle`,
+de:`Profis|Fadenkreuze|Profis, vom stärksten bis zum schwächsten|Klick auf ein Fadenkreuz, um den Code zu kopieren|Quelle|Alle`,
+fr:`Joueurs pro|Viseurs|Joueurs pros, du plus fort au plus faible|Clique sur un viseur pour copier son code|Source|Tous`,
+es:`Jugadores pro|Miras|Jugadores pro, del más fuerte al más débil|Haz clic en una mira para copiar su código|Fuente|Todos`,
+pt:`Jogadores pro|Miras|Jogadores pro, do mais forte ao mais fraco|Clique em uma mira para copiar o código|Fonte|Todos`,
+pl:`Zawodowcy|Celowniki|Zawodowcy, od najsilniejszego do najsłabszego|Kliknij celownik, aby skopiować kod|Źródło|Wszyscy`,
+tr:`Profesyoneller|Nişangahlar|Profesyoneller, en güçlüden en zayıfa|Kodu kopyalamak için nişangaha tıkla|Kaynak|Tümü`,
+zh:`职业选手|准星|职业选手，按实力从强到弱排名|点击准星即可复制代码|来源|全部`,
+ja:`プロ選手|クロスヘア|プロ選手を強い順にランキング|クロスヘアをクリックしてコードをコピー|出典|すべて`,
+ko:`프로 선수|크로스헤어|프로 선수, 강한 순서대로|크로스헤어를 클릭하면 코드가 복사됩니다|출처|전체`
 };
 let lang='en';try{const s=localStorage.getItem('nefy_lang');if(s&&LANGS[s])lang=s}catch(_){}
 const DICT={};
@@ -501,7 +501,7 @@ function scrollRow(cards){
   track.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);requestAnimationFrame(upd);
   return el('div',{class:'prow'},prev,track,next);
 }
-function proTag(p){return (p.streamer?'STREAMER':'PRO')+' #'+p.rank}
+function proTag(p){return 'PRO #'+p.rank}
 function proCard(p){
   const cv=p.cs.cvars||{},e=edpiOf(p.cs.dpi,cv.sensitivity);
   const meta=[cv.sensitivity?t('sens')+' '+cv.sensitivity:'',p.cs.dpi?p.cs.dpi+' DPI':'',e?'eDPI '+e:''].filter(Boolean).join(' · ');
@@ -520,7 +520,7 @@ function drawPlayers(){
   if(!list.length){playersBox.replaceChildren(el('p',{class:'muted',text:t('noplayers')}));return}
   playersBox.replaceChildren(el('div',{class:'pcards'},...list.map(p=>{
     const meta=[p.sens?t('sens')+' '+p.sens:'',p.dpi?p.dpi+' DPI':''].filter(Boolean).join(' · ');
-    return el('a',{class:'pcard',href:'/u/'+p.id},avaImg((p.avatar||'').replace(/_medium.jpg$/,'_full.jpg'),p.nick,'pava'),
+    return el('a',{class:'pcard',href:p.href||'/u/'+p.id},avaImg((p.avatar||'').replace(/_medium.jpg$/,'_full.jpg'),p.nick,'pava'),
       el('b',{text:p.nick}),el('small',{text:meta||t('updated')+': '+p.updated}));
   })));
 }
@@ -552,7 +552,7 @@ function render(){
   const h=hz();if(h)tags.append(el('span',{class:'tag',text:h}));
   if(canWrite())tags.append(el('button',{type:'button',text:editing?t('close'):t('edit'),onclick:toggleEdit}));
   const head=el('header',null,
-    el('div',null,el('a',{class:'eyebrow',href:S.pro?'/pro':'/',text:S.pro?(S.pro.streamer?'Streamer / CS2':'Pro / CS2'):'CS2'}),el('div',{class:'who'},ava(),el('h1',{text:S.nick})),
+    el('div',null,el('a',{class:'eyebrow',href:S.pro?'/pro':'/',text:S.pro?'Pro / CS2':'CS2'}),el('div',{class:'who'},ava(),el('h1',{text:S.nick})),
       el('div',{class:'links'},...(S.links||[]).filter(([,u])=>/^https:\/\//.test(u)).map(([n,u],i)=>el('a',{class:'pill'+(i===0?' primary':''),href:u,target:'_blank',rel:'noopener noreferrer'},n,el('span',{class:'arr','aria-hidden':'true',text:'↗'}))))),
     tags);
   const dlBtn=el('button',{type:'button',text:t('download')});dlBtn.addEventListener('click',()=>download(dlBtn));
@@ -635,7 +635,7 @@ function renderCrosshairs(page){
     if(!pros){box.replaceChildren(el('p',{class:'muted',text:'…'}));return}
     const q=query.trim().toLowerCase(),hit=n=>!q||(n||'').toLowerCase().includes(q);
     const pl=pros.filter(p=>p.xh&&hit(p.nick)).map(p=>xhTile(p.nick,proTag(p),p.cs.crosshair,p.xh,'/pro/'+p.slug));
-    const us=(players||[]).filter(p=>p.xh&&p.crosshair&&hit(p.nick)).map(p=>xhTile(p.nick,t('players'),p.crosshair,p.xh,'/u/'+p.id));
+    const us=(players||[]).filter(p=>p.xh&&p.crosshair&&hit(p.nick)).map(p=>xhTile(p.nick,t('players'),p.crosshair,p.xh,p.href||'/u/'+p.id));
     box.replaceChildren(
       pl.length?el('section',{class:'players'},el('h2',null,t('pros')+' ',el('span',{text:String(pl.length)})),el('div',{class:'xcards'},...pl)):null,
       us.length?el('section',{class:'players'},el('h2',null,t('players')+' ',el('span',{text:String(us.length)})),el('div',{class:'xcards'},...us)):null,
@@ -745,6 +745,8 @@ function parseText(name,text){
   return{n,b};
 }
 
+function proS(p){return {steamid:null,nick:p.nick,avatar:p.avatar||'',links:[/^7656119\d{10}$/.test(p.steam||'')?['Steam','https://steamcommunity.com/profiles/'+p.steam]:null,/^[\w.-]{2,32}$/.test(p.faceit||'')?['FACEIT','https://www.faceit.com/en/players/'+encodeURIComponent(p.faceit)]:null,/^https:\/\/www\.hltv\.org\/player\/\d+\/[\w.-]+$/.test(p.hltv||'')?['HLTV',p.hltv]:p.streamer?null:['HLTV','https://www.hltv.org/search?query='+encodeURIComponent(p.nick)]].filter(Boolean),updated:p.updated,pc:p.pc||[],gear:p.gear||[],cs:p.cs,xh:p.xh,xcv:p.xcv,pro:p.streamer?null:p}}
+function starPlayer(p){const st=/^7656119\d{10}$/.test(p.steam||'')?p.steam:'';return{id:st,nick:p.nick,avatar:p.avatar||'',sens:(p.cs.cvars||{}).sensitivity||'',dpi:p.cs.dpi||'',updated:p.updated,crosshair:p.cs.crosshair||'',xh:p.xh,href:st?'/u/'+st:'/pro/'+p.slug}}
 render();
 (async()=>{
   const meP=fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
@@ -752,10 +754,11 @@ render();
     const prosP=fetch('/pros.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
     const pl=view==='home'||view==='crosshairs'?fetch('/api/players').then(r=>r.ok?r.json():[]).catch(()=>[]):null;
     meInfo=await meP;me=meInfo.steamid||null;render();
-    pros=await prosP;if(pl)players=await pl;
+    const all=await prosP;pros=all.filter(p=>!p.streamer);
+    if(pl){const api=await pl,ids=new Set(api.map(p=>p.id));players=[...api,...all.filter(p=>p.streamer&&!ids.has(p.steam)).map(starPlayer)]}
     if(view==='pro'){
-      const p=pros.find(x=>x.slug===proRoute[1].toLowerCase());
-      if(p){S={steamid:null,nick:p.nick,avatar:p.avatar||'',links:[/^7656119\d{10}$/.test(p.steam||'')?['Steam','https://steamcommunity.com/profiles/'+p.steam]:null,/^[\w.-]{2,32}$/.test(p.faceit||'')?['FACEIT','https://www.faceit.com/en/players/'+encodeURIComponent(p.faceit)]:null,/^https:\/\/www\.hltv\.org\/player\/\d+\/[\w.-]+$/.test(p.hltv||'')?['HLTV',p.hltv]:p.streamer?null:['HLTV','https://www.hltv.org/search?query='+encodeURIComponent(p.nick)]].filter(Boolean),updated:p.updated,pc:p.pc||[],gear:p.gear||[],cs:p.cs,xh:p.xh,xcv:p.xcv,pro:p};state='ok'}
+      const p=all.find(x=>x.slug===proRoute[1].toLowerCase());
+      if(p){S=proS(p);state='ok'}
       else state='missing';
     }
     render();
@@ -765,7 +768,11 @@ render();
   try{
     const [mi,pr]=await Promise.all([meP,fetch('/api/profile?id='+pageId)]);
     meInfo=mi;me=mi.steamid||null;
-    if(pr.status===404||pr.status===400)state='missing';
+    if(pr.status===404||pr.status===400){
+      const st=await fetch('/pros.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+      const p=st.find(x=>x.streamer&&x.steam===pageId);
+      if(p){S=proS(p);S.steamid=pageId;state='ok'}else state='missing';
+    }
     else if(!pr.ok)state='error';
     else{S=await pr.json();state='ok'}
   }catch(_){state='error'}
