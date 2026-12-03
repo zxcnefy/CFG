@@ -1,6 +1,8 @@
-import { json, sessionUser } from './_lib/core.js';
+import { json, sessionUser, loadProfile } from './_lib/core.js';
 
-export function GET(request) {
+export async function GET(request) {
   const steamid = sessionUser(request);
-  return json({ steamid: steamid || null });
+  if (!steamid) return json({ steamid: null });
+  const p = await loadProfile(steamid).catch(() => null);
+  return json({ steamid, nick: p?.nick || '', avatar: p?.avatar || '' });
 }

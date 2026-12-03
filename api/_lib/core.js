@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { get, put } from '@vercel/blob';
+import { get, put, list, BlobPreconditionFailedError } from '@vercel/blob';
 
 export const OWNER_ID = '76561198724315262';
 const COOKIE = 'cfg_session';
@@ -70,7 +70,59 @@ export async function saveProfile(profile) {
     addRandomSuffix: false,
     contentType: 'application/json',
   });
+  await touchIndex(profile).catch((e) => console.error('index update failed', e));
   return profile;
+}
+
+// ---------- player list (index.json: one short entry per page) ----------
+const INDEX = 'index.json';
+const entry = (p) => ({
+  id: p.steamid, nick: p.nick, avatar: p.avatar || '', updated: p.updated,
+  dpi: p.cs?.dpi || '', sens: p.cs?.cvars?.sensitivity || '',
+});
+const byUpdated = (a, b) => String(b.updated).localeCompare(String(a.updated));
+
+async function readIndex() {
+  const r = await get(INDEX, { access: 'private', useCache: false });
+  if (!r || r.statusCode !== 200) return null;
+  return { etag: r.blob.etag, list: JSON.parse(await new Response(r.stream).text()) };
+}
+
+async function rebuildIndex() {
+  const out = [];
+  let cursor;
+  do {
+    const r = await list({ prefix: 'profiles/', cursor, limit: 1000 });
+    for (const b of r.blobs) {
+      const id = b.pathname.slice('profiles/'.length, -'.json'.length);
+      const p = isSteamId(id) ? await loadProfile(id) : null;
+      if (p) out.push(entry(p));
+    }
+    cursor = r.hasMore ? r.cursor : undefined;
+  } while (cursor);
+  if (!out.some((e) => e.id === OWNER_ID)) out.push(entry(ownerSeed()));
+  out.sort(byUpdated);
+  await put(INDEX, JSON.stringify(out), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
+  return out;
+}
+
+async function touchIndex(profile) {
+  for (let i = 0; i < 4; i++) {
+    const idx = await readIndex();
+    if (!idx) { await rebuildIndex(); return; }
+    const next = [entry(profile), ...idx.list.filter((e) => e.id !== profile.steamid)].sort(byUpdated);
+    try {
+      await put(INDEX, JSON.stringify(next), { access: 'private', addRandomSuffix: false, contentType: 'application/json', ifMatch: idx.etag });
+      return;
+    } catch (e) {
+      if (!(e instanceof BlobPreconditionFailedError)) throw e;
+    }
+  }
+}
+
+export async function listPlayers() {
+  const idx = await readIndex();
+  return idx ? idx.list : rebuildIndex();
 }
 
 // ---------- validation ----------

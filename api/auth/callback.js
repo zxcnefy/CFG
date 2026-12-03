@@ -36,8 +36,10 @@ export async function GET(request) {
   // First login: create the player's page.
   const existing = await loadProfile(steamid);
   const persona = await steamPersona(steamid);
+  let firstTime = false;
   if (!existing) {
     await saveProfile(emptyProfile(steamid, persona.nick, persona.avatar));
+    firstTime = true;
   } else if (persona.avatar && existing.avatar !== persona.avatar) {
     // keeps the Steam avatar fresh (and stores the built-in NeFy page on its first login)
     await saveProfile({ ...existing, avatar: persona.avatar });
@@ -45,6 +47,6 @@ export async function GET(request) {
 
   return new Response(null, {
     status: 302,
-    headers: { Location: `${origin}/u/${steamid}`, 'Set-Cookie': sessionCookie(steamid), 'Cache-Control': 'no-store' },
+    headers: { Location: `${origin}/u/${steamid}${firstTime ? '?edit=1' : ''}`, 'Set-Cookie': sessionCookie(steamid), 'Cache-Control': 'no-store' },
   });
 }

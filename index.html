@@ -94,6 +94,37 @@ dd.none{color:var(--muted);font-weight:400}
 .cta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 .cta p{margin:0;max-width:60ch;font-size:14px}
 .form h3{margin:8px 0 0}
+body{padding:0!important}
+.page{padding:40px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+a.eyebrow{text-decoration:none}
+a.eyebrow:hover{color:var(--ink)}
+.nav{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font:700 20px var(--display);letter-spacing:-.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.brand::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.navlink{font:500 14px var(--body);color:var(--muted);text-decoration:none;white-space:nowrap}
+.navlink:hover{color:var(--ink)}
+.nav .search{flex:1 1 220px;max-width:440px;margin:0 auto;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:9px 16px}
+.navr{display:flex;align-items:center;gap:12px;margin-left:auto}
+.navr a.pill{font-size:13px;padding:8px 16px}
+.me{display:inline-flex;border-radius:50%}
+.me:focus-visible,.card:focus-visible,.brand:focus-visible,.navlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mava{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--chip);color:var(--ink);font-weight:600;object-fit:cover}
+@media (max-width:720px){.nav .search{order:5;flex-basis:100%;max-width:none}.hide-sm{display:none}.navr{gap:8px}}
+section.hero{background:none;border:0;box-shadow:none}
+.hero{text-align:center;padding:40px 0 36px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.htitle{font-family:var(--display);font-weight:700;font-size:clamp(30px,5.2vw,52px);line-height:1.06;letter-spacing:-.035em;margin:0;max-width:20ch;text-wrap:balance}
+.hsub{color:var(--muted);font-size:16px;margin:0;max-width:56ch;text-wrap:pretty}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+a.pill.big{font-size:15px;padding:12px 22px}
+.games{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.players h2{margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid transparent;transition:border-color .15s,background .15s;min-width:0}
+.card:hover{border-color:var(--line);background:var(--bg)}
+.cava{width:44px;height:44px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--line);font-weight:600;object-fit:cover}
+.cinfo{display:flex;flex-direction:column;min-width:0}
+.cinfo b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cinfo small{color:var(--muted);font-size:12.5px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -141,11 +172,27 @@ zh:`通过 Steam 登录|退出登录|我的页面|编辑页面|昵称|链接|已
 ja:`Steam でログイン|ログアウト|マイページ|ページを編集|ニックネーム|リンク|保存しました|このプレイヤーにはまだページがありません|ページを読み込めませんでした|Steam でログインして、自分の cfg と環境でこんなページを作ろう|Steam ログインに失敗しました。もう一度お試しください`,
 ko:`Steam으로 로그인|로그아웃|내 페이지|페이지 편집|닉네임|링크|저장됨|이 플레이어는 아직 페이지가 없습니다|페이지를 불러오지 못했습니다|Steam으로 로그인해서 내 cfg와 세팅으로 이런 페이지를 만들어 보세요|Steam 로그인에 실패했습니다. 다시 시도하세요`
 };
+const KEYS3=['herotitle','herosub','signupload','browse','players','search','noplayers','signin'];
+const LANGS3={
+en:`Upload your cfg or check out others'|Put your CS2 config, crosshair and PC setup on one page, or find the settings of other players|Sign in and upload|Browse players|Players|Search players|No players found|Sign in`,
+ru:`Загрузи свой кфг или посмотри чужие|Собери свой конфиг CS2, прицел и сетап на одной странице или найди настройки других игроков|Войти и загрузить|Смотреть игроков|Игроки|Поиск игроков|Никого не нашлось|Войти`,
+uk:`Завантаж свій кфг або подивись чужі|Збери свій конфіг CS2, приціл і сетап на одній сторінці або знайди налаштування інших гравців|Увійти й завантажити|Дивитися гравців|Гравці|Пошук гравців|Нікого не знайдено|Увійти`,
+no:`Last opp din cfg eller sjekk andres|Samle CS2-konfigen, siktet og oppsettet ditt på én side, eller finn innstillingene til andre spillere|Logg inn og last opp|Se spillere|Spillere|Søk etter spillere|Ingen spillere funnet|Logg inn`,
+de:`Lade deine Cfg hoch oder schau dir andere an|Pack deine CS2-Config, dein Fadenkreuz und dein Setup auf eine Seite oder finde die Einstellungen anderer Spieler|Anmelden und hochladen|Spieler ansehen|Spieler|Spieler suchen|Keine Spieler gefunden|Anmelden`,
+fr:`Importe ton cfg ou découvre ceux des autres|Réunis ta config CS2, ton viseur et ton setup sur une seule page, ou trouve les réglages d'autres joueurs|Se connecter et importer|Voir les joueurs|Joueurs|Rechercher des joueurs|Aucun joueur trouvé|Se connecter`,
+es:`Sube tu cfg o mira los de otros|Reúne tu config de CS2, tu mira y tu setup en una sola página, o encuentra los ajustes de otros jugadores|Iniciar sesión y subir|Ver jugadores|Jugadores|Buscar jugadores|No se encontraron jugadores|Iniciar sesión`,
+pt:`Envie seu cfg ou veja os dos outros|Reúna sua config do CS2, sua mira e seu setup em uma página, ou encontre as configurações de outros jogadores|Entrar e enviar|Ver jogadores|Jogadores|Buscar jogadores|Nenhum jogador encontrado|Entrar`,
+pl:`Wgraj swój cfg albo zobacz cudze|Zbierz swój config CS2, celownik i setup na jednej stronie albo znajdź ustawienia innych graczy|Zaloguj i wgraj|Zobacz graczy|Gracze|Szukaj graczy|Nie znaleziono graczy|Zaloguj`,
+tr:`Cfg'ni yükle ya da başkalarınınkine bak|CS2 config'ini, nişangahını ve setup'ını tek sayfada topla ya da diğer oyuncuların ayarlarını bul|Giriş yap ve yükle|Oyunculara göz at|Oyuncular|Oyuncu ara|Oyuncu bulunamadı|Giriş yap`,
+zh:`上传你的 cfg，或看看别人的|把你的 CS2 配置、准星和电脑配置放在一个页面，或查找其他玩家的设置|登录并上传|浏览玩家|玩家|搜索玩家|没有找到玩家|登录`,
+ja:`自分の cfg をアップロード、または他の人のを見よう|CS2 の設定、クロスヘア、PC 環境を 1 ページにまとめたり、他のプレイヤーの設定を探したりできます|ログインしてアップロード|プレイヤーを見る|プレイヤー|プレイヤーを検索|プレイヤーが見つかりません|ログイン`,
+ko:`내 cfg를 올리거나 다른 사람 것을 구경하세요|CS2 설정, 크로스헤어, 세팅을 한 페이지에 모으거나 다른 플레이어의 설정을 찾아보세요|로그인하고 업로드|플레이어 보기|플레이어|플레이어 검색|플레이어를 찾지 못했습니다|로그인`
+};
 let lang='en';try{const s=localStorage.getItem('nefy_lang');if(s&&LANGS[s])lang=s}catch(_){}
 const DICT={};
 for(const[k,[,txt]]of Object.entries(LANGS)){
-  const a=txt.split('|'),b=(LANGS2[k]||'').split('|');DICT[k]={};
-  KEYS.forEach((key,i)=>DICT[k][key]=a[i]);KEYS2.forEach((key,i)=>{if(b[i])DICT[k][key]=b[i]});
+  const a=txt.split('|'),b=(LANGS2[k]||'').split('|'),c=(LANGS3[k]||'').split('|');DICT[k]={};
+  KEYS.forEach((key,i)=>DICT[k][key]=a[i]);KEYS2.forEach((key,i)=>{if(b[i])DICT[k][key]=b[i]});KEYS3.forEach((key,i)=>{if(c[i])DICT[k][key]=c[i]});
 }
 function t(k){return (DICT[lang]&&DICT[lang][k])||DICT.en[k]||k}
 function setLang(l){lang=l;try{localStorage.setItem('nefy_lang',l)}catch(_){}document.documentElement.lang=l;render()}
@@ -153,10 +200,14 @@ document.documentElement.lang=lang;
 
 const app=document.getElementById('app');
 const route=location.pathname.match(/^\/u\/(\d{17})\/?$/);
-const pageId=route?route[1]:OWNER;
-const loginFailed=new URLSearchParams(location.search).get('login')==='failed';
-if(loginFailed)history.replaceState(null,'',location.pathname);
-let S=null,me=null,state='loading',editing=false,draft=null,pdraft=null,status='',flash='';
+const isHome=!route;
+const pageId=route?route[1]:null;
+const params=new URLSearchParams(location.search);
+const loginFailed=params.get('login')==='failed';
+const wantEdit=params.get('edit')==='1';
+let query=params.get('q')||'';
+if(loginFailed||wantEdit)history.replaceState(null,'',location.pathname);
+let S=null,me=null,meInfo={},players=null,state='loading',editing=false,draft=null,pdraft=null,status='',flash='';
 const canWrite=()=>!!(me&&S&&me===S.steamid);
 
 function fileBase(){return (S.nick||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'')||'cfg'}
@@ -194,26 +245,56 @@ function langSelect(){
   for(const[k,[name]]of Object.entries(LANGS)){const o=el('option',{value:k,text:name});if(k===lang)o.selected=true;s.append(o)}
   s.addEventListener('change',()=>setLang(s.value));return s;
 }
-function steamBtn(primary){return el('a',{class:'pill'+(primary?' primary':''),href:'/api/auth/steam'},t('steam'))}
-function authBar(){
-  if(!me)return[steamBtn(false)];
-  return[me!==(S?S.steamid:pageId)?el('a',{class:'pill',href:'/u/'+me,text:t('mypage')}):null,
-    el('a',{class:'pill',href:'/api/auth/logout',text:t('logout')})];
+function steamBtn(primary,label){return el('a',{class:'pill'+(primary?' primary':''),href:'/api/auth/steam'},label||t('steam'))}
+const okAva=u=>/^https:\/\/[a-z0-9.-]+\.(steamstatic|akamaihd)\.(com|net)\//i.test(u||'');
+function avaImg(url,nick,cls){
+  return okAva(url)?el('img',{class:cls,src:url,alt:'',loading:'lazy'}):el('span',{class:cls+' ph','aria-hidden':'true',text:(nick||'?').trim().charAt(0).toUpperCase()||'?'});
+}
+function uploadHref(){return me?'/u/'+me+'?edit=1':'/api/auth/steam'}
+function onUpload(e){
+  if(me&&S&&me===S.steamid){e.preventDefault();if(!editing)toggleEdit();scrollTo({top:0,behavior:'smooth'})}
+}
+function nav(){
+  const search=el('input',{type:'search',class:'search',placeholder:t('search'),'aria-label':t('search')});
+  search.value=query;
+  search.addEventListener('input',()=>{query=search.value;if(isHome)drawPlayers()});
+  search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!isHome)location.href='/?q='+encodeURIComponent(search.value)+'#players'});
+  const right=el('div',{class:'navr'},langSelect(),
+    el('a',{class:'pill primary',href:uploadHref(),onclick:onUpload},t('upload')));
+  if(me){
+    right.append(el('a',{class:'me',href:'/u/'+me,title:t('mypage'),'aria-label':t('mypage')},avaImg(meInfo.avatar,meInfo.nick,'mava')),
+      el('a',{class:'navlink',href:'/api/auth/logout',text:t('logout')}));
+  }else right.append(el('a',{class:'navlink',href:'/api/auth/steam',text:t('signin')}));
+  return el('nav',{class:'nav'},
+    el('a',{class:'brand',href:'/'},'CFG'),
+    el('a',{class:'navlink hide-sm',href:'/#players',text:t('players')}),
+    search,right);
+}
+let playersBox=null;
+function drawPlayers(){
+  if(!playersBox)return;
+  if(!players){playersBox.replaceChildren(el('p',{class:'muted',text:'…'}));return}
+  const q=query.trim().toLowerCase();
+  const list=players.filter(p=>!q||(p.nick||'').toLowerCase().includes(q));
+  if(!list.length){playersBox.replaceChildren(el('p',{class:'muted',text:t('noplayers')}));return}
+  playersBox.replaceChildren(el('div',{class:'cards'},...list.map(p=>{
+    const meta=[p.sens?t('sens')+' '+p.sens:'',p.dpi?p.dpi+' DPI':''].filter(Boolean).join(' · ');
+    return el('a',{class:'card',href:'/u/'+p.id},avaImg(p.avatar,p.nick,'cava'),
+      el('div',{class:'cinfo'},el('b',{text:p.nick}),el('small',{text:meta||t('updated')+': '+p.updated})));
+  })));
 }
 function hz(){const m=((S.gear||[]).find(([k])=>k==='Monitor')||[])[1];const r=(m||'').match(/(\d{2,3})\s*Hz/i);return r?r[1]+' Hz':''}
 function ava(){return /^https:\/\/[a-z0-9.-]+\.(steamstatic|akamaihd)\.(com|net)\//i.test(S.avatar||'')?el('img',{class:'ava',src:S.avatar,alt:'',width:'40',height:'40'}):null}
 
 function render(){
-  app.replaceChildren();
-  const tags=el('div',{class:'tags'},langSelect());
+  app.replaceChildren(nav());
+  const page=el('div',{class:'page'});app.append(page);
+  if(isHome){renderHome(page);return}
   if(state!=='ok'){
     document.title='CFG';
-    tags.append(...authBar().filter(Boolean));
-    app.append(el('div',{class:'wrap'},
-      el('header',null,el('div',null,el('div',{class:'eyebrow',text:'Setup / CS2'}),el('h1',{text:'cfg'})),tags),
-      state==='loading'?null:el('section',{class:'cs'},
+    page.append(el('div',{class:'wrap'},
+      state==='loading'?el('p',{class:'muted',text:'…'}):el('section',{class:'cs'},
         el('p',{class:'desc',text:t(state==='missing'?'nopage':'loadfail')}),
-        loginFailed?el('p',{class:'ok',text:t('loginfail')}):null,
         me?null:el('div',{class:'cta'},el('p',{class:'muted',text:t('own')}),steamBtn(true)))));
     return;
   }
@@ -222,11 +303,11 @@ function render(){
   const sens=cv.sensitivity, dpi=parseFloat(c.dpi);
   const edpi=(dpi&&parseFloat(sens))?Math.round(dpi*parseFloat(sens)):'';
   const zoom=cv.zoom_sensitivity_ratio||cv.zoom_sensitivity_ratio_mouse;
+  const tags=el('div',{class:'tags'});
   const h=hz();if(h)tags.append(el('span',{class:'tag',text:h}));
-  tags.append(...authBar().filter(Boolean));
   if(canWrite())tags.append(el('button',{type:'button',text:editing?t('close'):t('edit'),onclick:toggleEdit}));
   const head=el('header',null,
-    el('div',null,el('div',{class:'eyebrow',text:'Setup / CS2'}),el('div',{class:'who'},ava(),el('h1',{text:S.nick})),
+    el('div',null,el('a',{class:'eyebrow',href:'/',text:'Setup / CS2'}),el('div',{class:'who'},ava(),el('h1',{text:S.nick})),
       el('div',{class:'links'},...(S.links||[]).filter(([,u])=>/^https:\/\//.test(u)).map(([n,u],i)=>el('a',{class:'pill'+(i===0?' primary':''),href:u,target:'_blank',rel:'noopener noreferrer'},n,el('span',{class:'arr','aria-hidden':'true',text:'↗'}))))),
     tags);
   const dlBtn=el('button',{type:'button',text:t('download')});dlBtn.addEventListener('click',()=>download(dlBtn));
@@ -242,13 +323,32 @@ function render(){
     c.binds&&c.binds.length?el('div',null,el('h3',{text:t('binds')}),el('div',{class:'binds'},el('table',null,el('tbody',null,...c.binds.map(([k,v])=>el('tr',null,el('td',{text:k}),el('td',{text:v}))))))):null,
     c.desc?el('div',null,el('h3',{text:t('desc')}),el('p',{class:'desc',text:c.desc})):null
   );
-  app.append(el('div',{class:'wrap'},head,
+  page.append(el('div',{class:'wrap'},head,
     loginFailed&&!me?el('p',{class:'ok',text:t('loginfail')}):null,
     editing?editor():null,
     el('div',{class:'grid'},specs(t('pc'),'BUILD',S.pc||[]),specs(t('gear'),'PERIPHERALS',S.gear||[])),
     cs,
     me?null:el('section',{class:'cta'},el('p',{class:'muted',text:t('own')}),steamBtn(true)),
     el('footer',{text:(flash?flash+' · ':'')+t('updated')+': '+S.updated})));
+}
+
+function renderHome(page){
+  document.title='CFG · '+t('herotitle');
+  playersBox=el('div',{class:'pbox'});
+  page.append(el('div',{class:'wrap'},
+    el('section',{class:'hero'},
+      el('h1',{class:'htitle',text:t('herotitle')}),
+      el('p',{class:'hsub',text:t('herosub')}),
+      loginFailed&&!me?el('p',{class:'ok',text:t('loginfail')}):null,
+      el('div',{class:'hbtns'},
+        el('a',{class:'pill primary big',href:uploadHref()},me?t('upload'):t('signupload')),
+        el('a',{class:'pill big',href:'#players'},t('browse'))),
+      el('div',{class:'games'},el('span',{class:'tag',text:'CS2'}))),
+    el('section',{id:'players',class:'players'},
+      el('h2',null,t('players')+' ',players?el('span',{text:String(players.length)}):null),
+      playersBox),
+    el('footer',{text:'CFG'})));
+  drawPlayers();
 }
 
 const LINK_NAMES=['Steam','FACEIT','Trade'];
@@ -344,13 +444,22 @@ function parseText(name,text){
 
 render();
 (async()=>{
+  const meP=fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  if(isHome){
+    const pl=fetch('/api/players').then(r=>r.ok?r.json():[]).catch(()=>[]);
+    meInfo=await meP;me=meInfo.steamid||null;render();
+    players=await pl;render();
+    if(location.hash==='#players')document.getElementById('players')?.scrollIntoView();
+    return;
+  }
   try{
-    const [mr,pr]=await Promise.all([fetch('/api/me',{credentials:'same-origin'}),fetch('/api/profile?id='+pageId)]);
-    if(mr.ok)me=(await mr.json()).steamid||null;
+    const [mi,pr]=await Promise.all([meP,fetch('/api/profile?id='+pageId)]);
+    meInfo=mi;me=mi.steamid||null;
     if(pr.status===404||pr.status===400)state='missing';
     else if(!pr.ok)state='error';
     else{S=await pr.json();state='ok'}
   }catch(_){state='error'}
+  if(wantEdit&&canWrite()){toggleEdit();return}
   render();
 })();
 })();
