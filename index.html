@@ -518,7 +518,7 @@ function drawPlayers(){
   const q=query.trim().toLowerCase();
   const list=players.filter(p=>!q||(p.nick||'').toLowerCase().includes(q));
   if(!list.length){playersBox.replaceChildren(el('p',{class:'muted',text:t('noplayers')}));return}
-  playersBox.replaceChildren(el('div',{class:'pcards'},...list.map(p=>{
+  playersBox.replaceChildren(scrollRow(list.map(p=>{
     const meta=[p.sens?t('sens')+' '+p.sens:'',p.dpi?p.dpi+' DPI':''].filter(Boolean).join(' · ');
     return el('a',{class:'pcard',href:p.href||'/u/'+p.id},avaImg((p.avatar||'').replace(/_medium.jpg$/,'_full.jpg'),p.nick,'pava'),
       el('b',{text:p.nick}),el('small',{text:meta||t('updated')+': '+p.updated}));
