@@ -571,7 +571,7 @@ function render(){
   page.append(el('div',{class:'wrap'},head,
     loginFailed&&!me?el('p',{class:'ok',text:t('loginfail')}):null,
     editing?editor():null,
-    (S.pc||[]).length||(S.gear||[]).length?el('div',{class:'grid'},specs(t('pc'),'BUILD',S.pc||[]),specs(t('gear'),'PERIPHERALS',S.gear||[])):null,
+    (S.pc||[]).length||(S.gear||[]).length?el('div',{class:'grid'},(S.pc||[]).length?specs(t('pc'),'BUILD',S.pc):null,(S.gear||[]).length?specs(t('gear'),'PERIPHERALS',S.gear):null):null,
     cs,
     me?null:el('section',{class:'cta'},el('p',{class:'muted',text:t('own')}),steamBtn(true)),
     el('footer',null,(flash?flash+' · ':'')+t('updated')+': '+S.updated)));
@@ -755,7 +755,7 @@ render();
     pros=await prosP;if(pl)players=await pl;
     if(view==='pro'){
       const p=pros.find(x=>x.slug===proRoute[1].toLowerCase());
-      if(p){S={steamid:null,nick:p.nick,avatar:p.avatar||'',links:[/^7656119\d{10}$/.test(p.steam||'')?['Steam','https://steamcommunity.com/profiles/'+p.steam]:null,/^[\w.-]{2,32}$/.test(p.faceit||'')?['FACEIT','https://www.faceit.com/en/players/'+encodeURIComponent(p.faceit)]:null,['HLTV',/^https:\/\/www\.hltv\.org\/player\/\d+\/[\w.-]+$/.test(p.hltv||'')?p.hltv:'https://www.hltv.org/search?query='+encodeURIComponent(p.nick)]].filter(Boolean),updated:p.updated,pc:p.pc||[],gear:p.gear||[],cs:p.cs,xh:p.xh,xcv:p.xcv,pro:p};state='ok'}
+      if(p){S={steamid:null,nick:p.nick,avatar:p.avatar||'',links:[/^7656119\d{10}$/.test(p.steam||'')?['Steam','https://steamcommunity.com/profiles/'+p.steam]:null,/^[\w.-]{2,32}$/.test(p.faceit||'')?['FACEIT','https://www.faceit.com/en/players/'+encodeURIComponent(p.faceit)]:null,/^https:\/\/www\.hltv\.org\/player\/\d+\/[\w.-]+$/.test(p.hltv||'')?['HLTV',p.hltv]:p.streamer?null:['HLTV','https://www.hltv.org/search?query='+encodeURIComponent(p.nick)]].filter(Boolean),updated:p.updated,pc:p.pc||[],gear:p.gear||[],cs:p.cs,xh:p.xh,xcv:p.xcv,pro:p};state='ok'}
       else state='missing';
     }
     render();
