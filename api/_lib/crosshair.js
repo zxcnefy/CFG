@@ -1,4 +1,4 @@
-import { decodeCrosshairShareCode } from 'csgo-sharecode';
+import { decodeCrosshairShareCode, crosshairToConVars } from 'csgo-sharecode';
 
 // Short form of a CS2 crosshair, enough for the page to draw a preview.
 export function crosshairPreview(code) {
@@ -17,6 +17,18 @@ export function crosshairPreview(code) {
       t: !!x.tStyleEnabled,
       sh: x.screenHeight || 1080,
     };
+  } catch {
+    return null;
+  }
+}
+
+// Full console settings for a crosshair code, as { cvar: value }.
+export function crosshairCvars(code) {
+  if (typeof code !== 'string' || !/^(CS[A-Za-z0-9]{44}|CSGO(-[A-Za-z0-9]{5}){5})$/.test(code.trim())) return null;
+  try {
+    const out = { cl_crosshaircolor: '5', cl_crosshairusealpha: '1' };
+    for (const m of crosshairToConVars(decodeCrosshairShareCode(code.trim())).matchAll(/^(\w+) "([^"]*)"$/gm)) out[m[1]] = m[2];
+    return out;
   } catch {
     return null;
   }

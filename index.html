@@ -278,20 +278,32 @@ let S=null,me=null,meInfo={},players=null,state='loading',editing=false,draft=nu
 const canWrite=()=>!!(me&&S&&me===S.steamid);
 
 function fileBase(){return (S.nick||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'')||'cfg'}
+// autoexec.cfg: every setting as "cvar" "value" (shortest names first), then binds.
 function cfgText(){
-  const c=S.cs,cv=c.cvars||{},L=['// '+S.nick+' CS2 config','// Put this file in Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg','// and type in console: exec '+fileBase(),''];
-  if(c.crosshair)L.push('// Crosshair code (import in settings): '+c.crosshair);
-  if(c.launch)L.push('// Launch options: '+c.launch);
-  L.push('');
-  for(const k of Object.keys(cv))L.push(k+' "'+String(cv[k]).replace(/"/g,'')+'"');
-  if(c.binds&&c.binds.length){L.push('');for(const[k,v]of c.binds)L.push('bind "'+k.replace(/"/g,'')+'" "'+v.replace(/"/g,"'")+'"')}
-  L.push('','echo "'+S.nick.replace(/"/g,'')+' cfg loaded"');
+  const c=S.cs||{},all=Object.assign({},c.cvars||{},S.xcv||{});
+  const q=v=>'"'+String(v).replace(/["\r\n]/g,'')+'"';
+  const keys=Object.keys(all).filter(k=>/^[a-z_][\w.]{0,63}$/i.test(k)&&String(all[k])!=='').sort((a,b)=>a.length-b.length||a.localeCompare(b));
+  const L=keys.map(k=>q(k)+' '+q(all[k]));
+  if(c.binds&&c.binds.length){L.push('');for(const[k,v]of c.binds)L.push('bind '+q(k)+' "'+String(v).replace(/"/g,"'").replace(/[\r\n]/g,'')+'"')}
   return L.join('\r\n')+'\r\n';
+}
+// Minimal ZIP (stored, no compression) holding one file.
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipOne(name,text){
+  const data=new TextEncoder().encode(text),fn=new TextEncoder().encode(name),crc=crc32(data),d=new Date();
+  const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const lh=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46)),end=new DataView(new ArrayBuffer(22));
+  [[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,fn.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,fn.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]].forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+  const cdOff=30+fn.length+data.length,cdSize=46+fn.length;
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,cdSize,4],[16,cdOff,4],[20,0,2]].forEach(([o,v,s])=>s===4?end.setUint32(o,v,true):end.setUint16(o,v,true));
+  return new Blob([lh,fn,data,ch,fn,end],{type:'application/zip'});
 }
 function download(btn){
   try{
-    const u=URL.createObjectURL(new Blob([cfgText()],{type:'text/plain'}));
-    const a=el('a',{href:u,download:fileBase()+'.cfg'});document.body.append(a);a.click();a.remove();
+    const u=URL.createObjectURL(zipOne('autoexec.cfg',cfgText()));
+    const a=el('a',{href:u,download:'config.zip'});document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(u),4000);btn.textContent=t('done');
   }catch(_){btn.textContent=t('dlfail')}
   setTimeout(()=>btn.textContent=t('download'),1800);
@@ -674,7 +686,7 @@ render();
     pros=await prosP;if(pl)players=await pl;
     if(view==='pro'){
       const p=pros.find(x=>x.slug===proRoute[1].toLowerCase());
-      if(p){S={steamid:null,nick:p.nick,avatar:p.avatar||'',links:[/^7656119\d{10}$/.test(p.steam||'')?['Steam','https://steamcommunity.com/profiles/'+p.steam]:null,/^[\w.-]{2,32}$/.test(p.faceit||'')?['FACEIT','https://www.faceit.com/en/players/'+encodeURIComponent(p.faceit)]:null].filter(Boolean),updated:p.updated,pc:p.pc||[],gear:p.gear||[],cs:p.cs,xh:p.xh,pro:p};state='ok'}
+      if(p){S={steamid:null,nick:p.nick,avatar:p.avatar||'',links:[/^7656119\d{10}$/.test(p.steam||'')?['Steam','https://steamcommunity.com/profiles/'+p.steam]:null,/^[\w.-]{2,32}$/.test(p.faceit||'')?['FACEIT','https://www.faceit.com/en/players/'+encodeURIComponent(p.faceit)]:null].filter(Boolean),updated:p.updated,pc:p.pc||[],gear:p.gear||[],cs:p.cs,xh:p.xh,xcv:p.xcv,pro:p};state='ok'}
       else state='missing';
     }
     render();

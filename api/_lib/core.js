@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { get, put, list, BlobPreconditionFailedError } from '@vercel/blob';
-import { crosshairPreview } from './crosshair.js';
-export { crosshairPreview };
+import { crosshairPreview, crosshairCvars } from './crosshair.js';
+export { crosshairPreview, crosshairCvars };
 
 export const OWNER_ID = '76561198724315262';
 const COOKIE = 'cfg_session';
