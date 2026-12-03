@@ -495,7 +495,7 @@ function render(){
   const h=hz();if(h)tags.append(el('span',{class:'tag',text:h}));
   if(canWrite())tags.append(el('button',{type:'button',text:editing?t('close'):t('edit'),onclick:toggleEdit}));
   const head=el('header',null,
-    el('div',null,el('a',{class:'eyebrow',href:S.pro?'/pro':'/',text:S.pro?'Pro / CS2':'Setup / CS2'}),el('div',{class:'who'},ava(),el('h1',{text:S.nick})),
+    el('div',null,el('a',{class:'eyebrow',href:S.pro?'/pro':'/',text:S.pro?'Pro / CS2':'CS2'}),el('div',{class:'who'},ava(),el('h1',{text:S.nick})),
       el('div',{class:'links'},...(S.links||[]).filter(([,u])=>/^https:\/\//.test(u)).map(([n,u],i)=>el('a',{class:'pill'+(i===0?' primary':''),href:u,target:'_blank',rel:'noopener noreferrer'},n,el('span',{class:'arr','aria-hidden':'true',text:'↗'}))))),
     tags);
   const dlBtn=el('button',{type:'button',text:t('download')});dlBtn.addEventListener('click',()=>download(dlBtn));
