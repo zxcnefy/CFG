@@ -352,7 +352,7 @@ function download(btn){
 }
 
 function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const k of kids){if(k!=null)e.append(k)}return e}
-function line(keys,cv){return keys.filter(k=>cv[k]!==undefined&&cv[k]!=='').map(k=>k+' '+cv[k]).join(';')}
+function line(keys,cv){return keys.filter(k=>cv[k]!==undefined&&cv[k]!=='').map(k=>k+' '+cv[k]).join('; ')}
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);return true}catch(_){}
   const ta=el('textarea',{style:'position:fixed;top:-1000px;opacity:0','aria-hidden':'true'});ta.value=text;document.body.append(ta);ta.select();
