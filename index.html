@@ -192,6 +192,13 @@ kbd{font:700 12px/1.2 var(--body);letter-spacing:.02em;background:#0b0d10;color:
 .bcopy:hover{background:var(--chip);opacity:1}
 .bcopy.done{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .bcopy.fail{background:color-mix(in srgb,#e5484d 18%,transparent)}
+.ubox{margin-bottom:6px}
+.upick{flex-direction:row;font-size:inherit;color:var(--ink);cursor:pointer;padding:3px 6px;margin:0 -6px}
+.upick:hover{background:var(--chip)}
+.uname{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.uname .bcmd{color:var(--muted);flex:1;min-width:0}
+.uname input{accent-color:var(--accent);flex:none;margin:0;width:16px;height:16px;padding:0}
+.uname b{font-size:13px;font-weight:600}
 .bhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bhead h3{margin:0}
 .blabel{font-size:13px;color:var(--muted);line-height:1.3}
@@ -405,6 +412,16 @@ const ACTIONS=[
 [['+radialradio4','+chatwheel3'],'Chat wheel 3','Колесо чата 3','Колесо чату 3']
 ];
 const CMD_ALIAS={'+moveleft':'+left','+moveright':'+right','+speed':'+sprint'};
+const USEFUL_BINDS={en:'Useful binds',ru:'Полезные бинды',uk:'Корисні бінди',no:'Nyttige binds',de:'Nützliche Binds',fr:'Binds utiles',es:'Binds útiles',pt:'Binds úteis',pl:'Przydatne bindy',tr:'Faydalı bindler',zh:'实用绑定',ja:'便利なバインド',ko:'유용한 바인드'};
+const COPY_SEL={en:'Copy selected',ru:'Копировать выбранные',uk:'Копіювати вибрані',no:'Kopier valgte',de:'Auswahl kopieren',fr:'Copier la sélection',es:'Copiar seleccionados',pt:'Copiar selecionados',pl:'Kopiuj zaznaczone',tr:'Seçilenleri kopyala',zh:'复制所选',ja:'選択をコピー',ko:'선택 항목 복사'};
+// Name for a non-standard bind, or '' to show the command itself.
+function usefulName(cmd,keys){
+  const c=cmd.toLowerCase();
+  if((c==='+jump'||c==='+duck')&&keys.every(k=>/^mwheel(up|down)$/i.test(k)))return c==='+jump'?'Bhop':'Bhop (duck)';
+  if(/jumpthrow|\+jump.*-attack|-attack.*\+jump/.test(c))return 'Jumpthrow';
+  if(c==='noclip')return 'Noclip';
+  return '';
+}
 const OTHER_BINDS={en:'Other binds',ru:'Другие бинды',uk:'Інші бінди',no:'Andre binds',de:'Weitere Binds',fr:'Autres binds',es:'Otros binds',pt:'Outros binds',pl:'Inne bindy',tr:'Diğer bindler',zh:'其他按键绑定',ja:'その他のバインド',ko:'기타 바인드'};
 function actLabel(a){return lang==='ru'?a[2]:lang==='uk'?a[3]:a[1]}
 function keyChips(keys){return el('div',{class:'kbds'},...keys.map(k=>el('kbd',{text:k.toUpperCase()})))}
@@ -435,15 +452,25 @@ function bindsView(binds){
     const cmd=(cmdsOf(a).map(c=>by.get(c)).find(o=>o&&o.keys.length)||{}).cmd;
     rows.push(keys.length?bindRow(el('span',{class:'blabel',text:actLabel(a)}),keys,cmd):el('div',{class:'brow none'},el('span',{class:'blabel',text:actLabel(a)})));
   }
-  const other=[...by.entries()].filter(([c])=>!known.has(c));
-  const all=[...by.values()].map(o=>bindLine(o.keys,o.cmd)).join('; ');
-  const allBtn=el('button',{type:'button',class:'ghost bcall',text:t('copy')});
-  allBtn.addEventListener('click',async()=>{allBtn.textContent=(await copyText(all))?t('copied'):t('failed');setTimeout(()=>{allBtn.textContent=t('copy')},1500)});
+  // Useful binds: commands outside the standard action list, plus jump/duck on the mouse wheel (bhop). Default binds never count.
+  const useful=[...by.entries()].filter(([c])=>!known.has(c)).map(([,o])=>({cmd:o.cmd,keys:o.keys}));
+  for(const c of ['+jump','+duck']){const o=by.get(c);const w=o?o.keys.filter(k=>/^mwheel(up|down)$/i.test(k)):[];if(w.length)useful.unshift({cmd:o.cmd,keys:w})}
+  const picked=new Set(useful.map((_,i)=>i));
+  const selBtn=el('button',{type:'button',class:'ghost bcall',text:COPY_SEL[lang]||COPY_SEL.en});
+  const upd=()=>{selBtn.disabled=!picked.size};
+  selBtn.addEventListener('click',async()=>{const txt=useful.filter((_,i)=>picked.has(i)).map(u=>bindLine(u.keys,u.cmd)).join('; ');const l=COPY_SEL[lang]||COPY_SEL.en;selBtn.textContent=(await copyText(txt))?t('copied'):t('failed');setTimeout(()=>{selBtn.textContent=l},1500)});
+  const urows=useful.map((u,i)=>{
+    const cb=el('input',{type:'checkbox',id:'ub'+i,checked:''});cb.checked=true;
+    cb.addEventListener('change',()=>{cb.checked?picked.add(i):picked.delete(i);upd()});
+    const nm=usefulName(u.cmd,u.keys);
+    return el('label',{class:'brow upick',for:'ub'+i,title:bindLine(u.keys,u.cmd)},
+      el('span',{class:'uname'},cb,nm?el('b',{text:nm}):null,el('code',{class:'bcmd',text:u.cmd})),keyChips(u.keys));
+  });
   return el('div',{class:'bindsbox'},
-    el('div',{class:'bhead'},el('h3',{text:t('binds')}),allBtn),
+    useful.length?el('div',{class:'ubox'},el('div',{class:'bhead'},el('h3',{text:USEFUL_BINDS[lang]||USEFUL_BINDS.en}),selBtn),el('div',{class:'bgrid bother'},...urows)):null,
+    el('h3',{class:useful.length?'bh':'',text:t('binds')}),
     rows.length?el('div',{class:'bgrid'},...rows):null,
-    other.length&&rows.length?el('h3',{class:'bh',text:OTHER_BINDS[lang]||OTHER_BINDS.en}):null,
-    other.length?el('div',{class:'bgrid bother'},...other.map(([,o])=>bindRow(el('code',{class:'bcmd',text:o.cmd}),o.keys,o.cmd))):null);
+    null);
 }
 function stat(label,val){const v=(val==null||val==='')?'—':String(val);return el('div',{class:'stat'+(v==='—'?' empty':'')},el('small',{text:label}),el('b',{text:v}))}
 function specs(title,tag,rows){const d=el('dl');for(const[a,b]of rows){d.append(el('dt',{text:t(a)}),el('dd',{class:b?'':'none',text:b||'—'}))}return el('section',null,el('h2',null,title,' ',el('span',{text:tag})),d)}
