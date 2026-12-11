@@ -188,6 +188,12 @@ kbd{font:700 12px/1.2 var(--body);letter-spacing:.02em;background:#0b0d10;color:
 #app{position:relative;z-index:1}
 .bgrid{columns:2 300px;column-gap:32px;margin-top:10px}
 .brow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;padding:3px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.bcopy{width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:3px 6px;margin:0 -6px;width:calc(100% + 12px);white-space:normal;transition:background .15s}
+.bcopy:hover{background:var(--chip);opacity:1}
+.bcopy.done{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.bcopy.fail{background:color-mix(in srgb,#e5484d 18%,transparent)}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bhead h3{margin:0}
 .blabel{font-size:13px;color:var(--muted);line-height:1.3}
 .brow.none .blabel{opacity:.55}
 .brow .kbds{gap:4px;justify-content:flex-end;flex:none;max-width:60%}
@@ -402,6 +408,15 @@ const CMD_ALIAS={'+moveleft':'+left','+moveright':'+right','+speed':'+sprint'};
 const OTHER_BINDS={en:'Other binds',ru:'Другие бинды',uk:'Інші бінди',no:'Andre binds',de:'Weitere Binds',fr:'Autres binds',es:'Otros binds',pt:'Outros binds',pl:'Inne bindy',tr:'Diğer bindler',zh:'其他按键绑定',ja:'その他のバインド',ko:'기타 바인드'};
 function actLabel(a){return lang==='ru'?a[2]:lang==='uk'?a[3]:a[1]}
 function keyChips(keys){return el('div',{class:'kbds'},...keys.map(k=>el('kbd',{text:k.toUpperCase()})))}
+// Console text for binds: bind "key" "command"; ... (quotes inside a command become single quotes).
+function bindLine(keys,cmd){const q=v=>String(v).replace(/"/g,"'").replace(/[\r\n]/g,' ');return keys.map(k=>'bind "'+q(k)+'" "'+q(cmd)+'"').join('; ')}
+// A bind row that copies its bind command when clicked.
+function bindRow(first,keys,cmd){
+  const line=bindLine(keys,cmd);
+  const b=el('button',{type:'button',class:'brow bcopy',title:line,'aria-label':first.textContent+' — '+t('copy')+': '+line},first,keyChips(keys));
+  b.addEventListener('click',async()=>{const ok=await copyText(line);b.classList.add(ok?'done':'fail');setTimeout(()=>b.classList.remove('done','fail'),1200)});
+  return b;
+}
 function bindsView(binds){
   if(!binds||!binds.length)return null;
   const by=new Map();
@@ -417,14 +432,18 @@ function bindsView(binds){
   if(anyStd)for(const a of ACTIONS){
     if(a==='-'){rows.push(el('div',{class:'bgap'}));continue}
     const keys=[];for(const c of cmdsOf(a))for(const k of (by.get(c)||{keys:[]}).keys)if(!keys.includes(k))keys.push(k);
-    rows.push(el('div',{class:'brow'+(keys.length?'':' none')},el('span',{class:'blabel',text:actLabel(a)}),keys.length?keyChips(keys):null));
+    const cmd=(cmdsOf(a).map(c=>by.get(c)).find(o=>o&&o.keys.length)||{}).cmd;
+    rows.push(keys.length?bindRow(el('span',{class:'blabel',text:actLabel(a)}),keys,cmd):el('div',{class:'brow none'},el('span',{class:'blabel',text:actLabel(a)})));
   }
   const other=[...by.entries()].filter(([c])=>!known.has(c));
+  const all=[...by.values()].map(o=>bindLine(o.keys,o.cmd)).join('; ');
+  const allBtn=el('button',{type:'button',class:'ghost bcall',text:t('copy')});
+  allBtn.addEventListener('click',async()=>{allBtn.textContent=(await copyText(all))?t('copied'):t('failed');setTimeout(()=>{allBtn.textContent=t('copy')},1500)});
   return el('div',{class:'bindsbox'},
-    el('h3',{text:t('binds')}),
+    el('div',{class:'bhead'},el('h3',{text:t('binds')}),allBtn),
     rows.length?el('div',{class:'bgrid'},...rows):null,
     other.length&&rows.length?el('h3',{class:'bh',text:OTHER_BINDS[lang]||OTHER_BINDS.en}):null,
-    other.length?el('div',{class:'bgrid bother'},...other.map(([,o])=>el('div',{class:'brow'},el('code',{class:'bcmd',text:o.cmd}),keyChips(o.keys)))):null);
+    other.length?el('div',{class:'bgrid bother'},...other.map(([,o])=>bindRow(el('code',{class:'bcmd',text:o.cmd}),o.keys,o.cmd))):null);
 }
 function stat(label,val){const v=(val==null||val==='')?'—':String(val);return el('div',{class:'stat'+(v==='—'?' empty':'')},el('small',{text:label}),el('b',{text:v}))}
 function specs(title,tag,rows){const d=el('dl');for(const[a,b]of rows){d.append(el('dt',{text:t(a)}),el('dd',{class:b?'':'none',text:b||'—'}))}return el('section',null,el('h2',null,title,' ',el('span',{text:tag})),d)}
@@ -747,14 +766,18 @@ function editor(){
   const file=el('input',{type:'file',id:'f_files',multiple:'',accept:'.cfg,.vcfg,.txt'});
   const paste=el('textarea',{id:'f_paste',rows:'10',placeholder:'viewmodel_fov 68;bind "f" "noclip"'});paste.value=draftText();
   const msg=el('p',{class:'ok',text:status});
+  // m_yaw has its own field; it lives in the cvars, so it is applied after the command text is read back on save.
+  const yaw=el('input',{id:'f_myaw',type:'text',inputmode:'decimal',placeholder:'0.022',maxlength:'12'});yaw.value=(draft.cvars||{}).m_yaw||'';let yawEdited=false;
+  yaw.addEventListener('input',()=>{yawEdited=true});
   file.addEventListener('change',async()=>{
     let n=0,b=0;
     for(const f of file.files){const r=parseText(f.name,await f.text());n+=r.n;b+=r.b}
-    paste.value=draftText();msg.textContent=t('filesread')+': '+file.files.length+'. '+t('settings')+': '+n+', '+t('bindsw')+': '+b+'. '+t('presssave');
+    paste.value=draftText();if(!yawEdited)yaw.value=(draft.cvars||{}).m_yaw||'';msg.textContent=t('filesread')+': '+file.files.length+'. '+t('settings')+': '+n+', '+t('bindsw')+': '+b+'. '+t('presssave');
   });
   const save=el('button',{type:'button',text:t('save')});
   save.addEventListener('click',async()=>{
     draft.cvars={};draft.binds=[];if(paste.value.trim())parseText('paste.cfg',paste.value);
+    if(yawEdited){const yv=yaw.value.trim().replace(',','.');if(/^\d{0,3}(\.\d{1,8})?$/.test(yv)&&parseFloat(yv)>0)draft.cvars.m_yaw=yv;else if(!yv)delete draft.cvars.m_yaw}
     save.disabled=true;msg.textContent=t('saving');
     const links=LINK_NAMES.filter(n=>(pdraft.links[n]||'').trim()).map(n=>[n,pdraft.links[n].trim()])
       .concat((S.links||[]).filter(([n])=>!LINK_NAMES.includes(n)));
@@ -781,7 +804,7 @@ function editor(){
         el('label',{for:'f_files'},t('cfgfiles'),file)),
       field('DPI','dpi'),field(t('polling'),'polling','select',['','1000 Hz','2000 Hz','4000 Hz','8000 Hz']),
       field(t('res'),'res'),field(t('scaling'),'scaling','select',['','Stretched','Black bars','Native']),
-      field(t('rapid'),'rapid'),field(t('xcode'),'crosshair'),
+      field(t('rapid'),'rapid'),el('label',{for:'f_myaw'},'m_yaw',yaw),field(t('xcode'),'crosshair'),
       field(t('launch'),'launch','textarea'),
       el('label',{for:'f_paste',class:'full'},t('paste'),paste),
       field(t('desc'),'desc','textarea')),
