@@ -58,7 +58,7 @@ dl > :nth-child(1),dl > :nth-child(2){border-top:0}
 .bval{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
 .srow:hover .bval{color:var(--ink)}
 @media (max-width:720px){.stiles{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{background:var(--chip);border-radius:12px;padding:14px 16px;min-width:0}
 .stat b{display:block;margin-top:4px;font-family:var(--mono);font-size:21px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -578,7 +578,7 @@ function render(){
   const dlBtn=el('button',{type:'button',text:t('download')});dlBtn.addEventListener('click',()=>download(dlBtn));
   const cs=el('section',{class:'cs'},
     el('div',{class:'actions',style:'justify-content:space-between'},el('h2',{style:'margin:0'},t('cs2')+' ',el('span',{text:'CONFIG'})),dlBtn),
-    el('div',{class:'stats'},stat('DPI',c.dpi),stat(t('sens'),sens),stat('eDPI',edpi),stat(t('zoom'),zoom),stat(t('polling'),c.polling),stat(t('res'),c.res),stat(t('scaling'),c.scaling?t(c.scaling):''),stat(t('rapid'),c.rapid)),
+    el('div',{class:'stats'},stat('DPI',c.dpi),stat(t('sens'),sens),stat('eDPI',edpi),stat(t('zoom'),zoom),stat('m_yaw',cv.m_yaw||'0.022'),stat(t('polling'),c.polling),stat(t('res'),c.res),stat(t('scaling'),c.scaling?t(c.scaling):''),stat(t('rapid'),c.rapid)),
     el('div',{class:'cmds'},
       xhBlock(c.crosshair,S.xh),
       cmdBlock('Viewmodel',line(GROUPS.viewmodel,cv)),
